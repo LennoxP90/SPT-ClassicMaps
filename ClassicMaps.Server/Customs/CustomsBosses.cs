@@ -94,8 +94,7 @@ public class CustomsBossList(JsonUtil jsonUtil, ICloner cloner, ISptLogger<Custo
     {
         try
         {
-            if (File.Exists(_rulesPath))
-                _rules = jsonUtil.DeserializeFromFile<Dictionary<string, CustomsBossRule>>(_rulesPath) ?? _rules;
+            _rules = jsonUtil.Deserialize<Dictionary<string, CustomsBossRule>>(ConfigFile.Read(_rulesPath)) ?? _rules;
         }
         catch (Exception e)
         {

@@ -57,7 +57,8 @@ Factory Classic it shows and hides the Halloween dressing. It changes only your 
 
 ## Server settings
 
-`SPT_Runtime/user/mods/LennoxP90-ClassicMaps/config/config.json`, read when the server starts:
+`SPT_Runtime/user/mods/LennoxP90-ClassicMaps/config/config.json`, read when the server starts. The first start creates it, and an update leaves
+it as it is:
 
 - `lootMode`: the loose loot of every classic map but Customs. `classic` is the earlier tables, `hybrid` adds today's items to them,
   `modern` puts today's items on the earlier spots.

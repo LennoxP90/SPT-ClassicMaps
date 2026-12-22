@@ -15,15 +15,10 @@ public static class ClassicLocation
 {
     public static string ModRoot => SysPath.GetDirectoryName(typeof(ClassicLocation).Assembly.Location)!;
 
-    public static string ReadLootMode<T>(JsonUtil jsonUtil, ISptLogger<T> logger)
+    public static string ReadLootMode(JsonUtil jsonUtil)
     {
         var configPath = SysPath.Combine(ModRoot, "config", "config.json");
-        if (!File.Exists(configPath))
-        {
-            logger.Warning($"[CM] {configPath} is missing; classic maps are built with loot mode '{LootMode.Classic}'");
-            return LootMode.Classic;
-        }
-        return LootMode.Normalise(jsonUtil.Deserialize<ServerConfig>(File.ReadAllText(configPath))?.LootMode);
+        return LootMode.Normalise(jsonUtil.Deserialize<ServerConfig>(ConfigFile.Read(configPath))?.LootMode);
     }
 
     /// <summary>False, having logged why, when the location stays shipped only.</summary>

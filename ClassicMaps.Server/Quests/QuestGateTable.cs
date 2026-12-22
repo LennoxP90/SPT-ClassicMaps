@@ -54,8 +54,7 @@ public class QuestGateTable(
         var root = SysPath.GetDirectoryName(typeof(QuestGateTable).Assembly.Location)!;
 
         var configPath = SysPath.Combine(root, "config", "config.json");
-        if (File.Exists(configPath))
-            Mode = QuestGateMode.Normalise(jsonUtil.Deserialize<ServerConfig>(File.ReadAllText(configPath))?.QuestGate);
+        Mode = QuestGateMode.Normalise(jsonUtil.Deserialize<ServerConfig>(ConfigFile.Read(configPath))?.QuestGate);
 
         if (Mode == QuestGateMode.Off)
         {

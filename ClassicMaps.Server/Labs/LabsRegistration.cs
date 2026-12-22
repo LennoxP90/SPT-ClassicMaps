@@ -27,7 +27,7 @@ public class LabsRegistration(
     // PostLoad, so other mods' edits to the shipped Labs are already in the original captured.
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
+        var lootMode = ClassicLocation.ReadLootMode(jsonUtil);
         var ok = ClassicLocation.Register(locationTable, registry, jsonUtil, logger, LocationId, SysPath.Combine("labs", LocationId), lootMode, wholeBossTable: true);
         logger.Debug($"[CM] Labs: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
         return Task.CompletedTask;

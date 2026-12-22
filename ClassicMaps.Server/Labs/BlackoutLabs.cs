@@ -28,7 +28,7 @@ public class BlackoutLabs(LocationTable locationTable, LocaleTable localeTable, 
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         var configPath = SysPath.Combine(ClassicLocation.ModRoot, "config", "config.json");
-        var enabled = File.Exists(configPath) && jsonUtil.Deserialize<ServerConfig>(File.ReadAllText(configPath))?.BlackoutLabs == true;
+        var enabled = jsonUtil.Deserialize<ServerConfig>(ConfigFile.Read(configPath))?.BlackoutLabs == true;
         if (!enabled)
         {
             logger.Debug("[CM] Blackout Labs: left as SPT ships it (hidden, level 100); set blackoutLabs to true in config.json to list it");

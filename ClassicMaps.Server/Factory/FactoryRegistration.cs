@@ -27,7 +27,7 @@ public class FactoryRegistration(
     // PostLoad, so other mods' edits to the shipped Factory are already in the original captured.
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
+        var lootMode = ClassicLocation.ReadLootMode(jsonUtil);
         foreach (var locationId in FactoryScenes.ServerNames)
             if (ClassicLocation.Register(locationTable, registry, jsonUtil, logger, locationId, SysPath.Combine("factory", locationId), lootMode,
                                          alsoAs: [MapVariant.Halloween], shape: Corpses))

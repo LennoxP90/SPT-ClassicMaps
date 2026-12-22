@@ -26,7 +26,7 @@ public class InterchangeRegistration(
     // PostLoad, so other mods' edits to the shipped Interchange are already in the original captured.
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
+        var lootMode = ClassicLocation.ReadLootMode(jsonUtil);
         var ok = ClassicLocation.Register(locationTable, registry, jsonUtil, logger, LocationId, SysPath.Combine("interchange", LocationId), lootMode, wholeBossTable: true);
         logger.Debug($"[CM] Interchange: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
         return Task.CompletedTask;

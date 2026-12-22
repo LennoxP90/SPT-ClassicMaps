@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <Compile Include="..\ClassicMaps.Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <!-- Written on the first start (ConfigFile), never shipped as files: an update would replace the player's own. -->
+    <EmbeddedResource Include="config\*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The 5.0 Core is published on nuget.org as pre-releases. This is the oldest one the mod compiles against; it is the
@@ -27,13 +29,11 @@
   <Target Name="StageServer" AfterTargets="Build">
     <PropertyGroup><StageDir>$(DistRoot)SPT_Runtime\user\mods\$(PluginFolder)\</StageDir></PropertyGroup>
     <ItemGroup><DbFiles Include="$(ProjectDir)db\**\*.*" /></ItemGroup>
-    <ItemGroup><ConfigFiles Include="$(ProjectDir)config\**\*.*" /></ItemGroup>
     <!-- Emptied first: a file dropped from the sources would otherwise stay here and be released. -->
     <RemoveDir Directories="$(StageDir)" />
     <MakeDir Directories="$(StageDir)" />
     <Copy SourceFiles="$(TargetPath);$(ProjectDir)$(OutDir)$(AssemblyName).deps.json" DestinationFolder="$(StageDir)" />
     <Copy SourceFiles="@(DbFiles)" DestinationFiles="@(DbFiles->'$(StageDir)db\%(RecursiveDir)%(Filename)%(Extension)')" />
-    <Copy SourceFiles="@(ConfigFiles)" DestinationFiles="@(ConfigFiles->'$(StageDir)config\%(RecursiveDir)%(Filename)%(Extension)')" />
     <UnpackGz Root="$(StageDir)" />
     <Message Importance="high" Text="staged server to $(StageDir)" />
   </Target>
