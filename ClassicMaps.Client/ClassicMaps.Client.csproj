@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ClassicMaps.Client</AssemblyName>
+    <RootNamespace>ClassicMaps.Client</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>$(ModVersion)</Version>
+    <AssemblyVersion>$(ModVersion).0</AssemblyVersion>
+    <FileVersion>$(AssemblyVersion)</FileVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>annotations</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+
+  <Target Name="CheckInterop" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SptInterop)\Assembly-CSharp.dll')"
+           Text="No interop assemblies at $(SptInterop). BepInEx generates them on the game's first launch; run the game once against $(SptRoot), or pass /p:SptRoot=&lt;launched SPT 5.0 install&gt;." />
+  </Target>
+
+  <!-- Official IL2CPP analyzer (SPT0xxx): checks Harmony patch targets, injected types and thread rules at compile time. -->
+  <ItemGroup>
+    <PackageReference Include="SPTushonka.Analyzers.IL2CPP" Version="1.3.5.1-48982.7" PrivateAssets="all" IncludeAssets="analyzers;build" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="SPTushonka.Reflection.Patching" />
+    <Compile Include="..\ClassicMaps.Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx.Core"><HintPath>$(SptBepCore)\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(SptBepCore)\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>$(SptBepCore)\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(SptBepCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(SptBepCore)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(SptBepCore)\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTushonka.Reflection"><HintPath>$(SptTushonka)\SPTushonka.Reflection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTushonka.Common"><HintPath>$(SptTushonka)\SPTushonka.Common.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(SptInterop)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(SptInterop)\Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Postprocessing.Runtime"><HintPath>$(SptInterop)\Unity.Postprocessing.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="NewAssembly"><HintPath>$(SptInterop)\NewAssembly.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="CoreServices"><HintPath>$(SptInterop)\CoreServices.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Diz.Binding"><HintPath>$(SptInterop)\Diz.Binding.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Comfort"><HintPath>$(SptInterop)\Comfort.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Comfort.Unity"><HintPath>$(SptInterop)\Comfort.Unity.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="JBooth.MicroSplat.Core"><HintPath>$(SptInterop)\JBooth.MicroSplat.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(SptInterop)\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>$(SptInterop)\Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Core"><HintPath>$(SptInterop)\Il2CppSystem.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(SptInterop)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(SptInterop)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(SptInterop)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AIModule"><HintPath>$(SptInterop)\UnityEngine.AIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.AI.Navigation"><HintPath>$(SptInterop)\Unity.AI.Navigation.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ObjectCulling"><HintPath>$(SptInterop)\ObjectCulling.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VehiclesModule"><HintPath>$(SptInterop)\UnityEngine.VehiclesModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(SptInterop)\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule"><HintPath>$(SptInterop)\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainPhysicsModule"><HintPath>$(SptInterop)\UnityEngine.TerrainPhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(SptInterop)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(SptInterop)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(SptInterop)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(SptInterop)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(SptInterop)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Sirenix.Serialization"><HintPath>$(SptInterop)\Sirenix.Serialization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(SptInterop)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(SptInterop)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(SptInterop)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <!-- EFT 1.3.5: Unity 6 carries Unity.Mathematics as an engine module, and Perfect Culling left Assembly-CSharp. -->
+    <Reference Include="UnityEngine.MathematicsModule"><HintPath>$(SptInterop)\UnityEngine.MathematicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PerfectCulling.Runtime"><HintPath>$(SptInterop)\PerfectCulling.Runtime.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="GenerateBuildInfo" BeforeTargets="CoreCompile">
+    <PropertyGroup><BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile></PropertyGroup>
+    <ItemGroup>
+      <_BuildInfoLines Include="namespace $(RootNamespace) { internal static class BuildInfo { public const string Version = %22$(ModVersion)%22%3B public const string Guid = %22$(ModGuid)%22%3B public const string Folder = %22$(PluginFolder)%22%3B } }" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Lines="@(_BuildInfoLines)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup><Compile Include="$(BuildInfoFile)" /></ItemGroup>
+  </Target>
+
+  <Target Name="StageClient" AfterTargets="Build">
+    <PropertyGroup><StageDir>$(DistRoot)BepInEx\plugins\$(PluginFolder)\</StageDir></PropertyGroup>
+    <!-- interchange41 holds the 18 ported scene bundles, used only while InterchangePort.UsePortedScenes is on: never staged. -->
+    <ItemGroup><PluginData Include="$(ProjectDir)plugin-data\**\*.*" Exclude="$(ProjectDir)plugin-data\interchange41\**\*.*" /></ItemGroup>
+    <!-- Emptied first: a file dropped from the sources would otherwise stay here and be released. -->
+    <RemoveDir Directories="$(StageDir)" />
+    <MakeDir Directories="$(StageDir)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(StageDir)" />
+    <Copy SourceFiles="@(PluginData)" DestinationFiles="@(PluginData->'$(StageDir)plugin-data\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <!-- The documents live in the plugin folder: at the archive root they would land in the game folder and overwrite other mods' files. -->
+    <ItemGroup><ReleaseDocs Include="$(MSBuildThisFileDirectory)..\README.md;$(MSBuildThisFileDirectory)..\CHANGELOG.md;$(MSBuildThisFileDirectory)..\LICENSE;$(MSBuildThisFileDirectory)..\THIRD-PARTY-NOTICES.md" /></ItemGroup>
+    <Copy SourceFiles="@(ReleaseDocs)" DestinationFolder="$(StageDir)" />
+    <UnpackGz Root="$(StageDir)" />
+    <Message Importance="high" Text="staged client to $(StageDir)" />
+  </Target>
+
+  <!-- Optional: checks the build for il2cpp mistakes that compile but fail at runtime, when Il2CppLint is checked out beside this repository. -->
+  <Import Project="..\..\Il2CppLint\build\Il2CppLint.targets" Condition="Exists('..\..\Il2CppLint\build\Il2CppLint.targets')" />
+
+  <Import Project="../build/Unpack.targets" />
+</Project>

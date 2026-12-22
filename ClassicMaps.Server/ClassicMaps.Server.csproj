@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ClassicMaps.Server</RootNamespace>
+    <AssemblyName>ClassicMaps.Server</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>$(ModVersion)</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <SptPackageVersion>5.0.0-pre.202611291707</SptPackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ClassicMaps.Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The 5.0 Core is published on nuget.org as pre-releases. This is the oldest one the mod compiles against; it is the
+       real minimum server, since ModValidator compares the compile-time Core reference with the running server. -->
+  <ItemGroup>
+    <PackageReference Include="SPTushonka.Common" Version="$(SptPackageVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.DI" Version="$(SptPackageVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="$(SptPackageVersion)" ExcludeAssets="runtime" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <Target Name="StageServer" AfterTargets="Build">
+    <PropertyGroup><StageDir>$(DistRoot)SPT_Runtime\user\mods\$(PluginFolder)\</StageDir></PropertyGroup>
+    <ItemGroup><DbFiles Include="$(ProjectDir)db\**\*.*" /></ItemGroup>
+    <ItemGroup><ConfigFiles Include="$(ProjectDir)config\**\*.*" /></ItemGroup>
+    <!-- Emptied first: a file dropped from the sources would otherwise stay here and be released. -->
+    <RemoveDir Directories="$(StageDir)" />
+    <MakeDir Directories="$(StageDir)" />
+    <Copy SourceFiles="$(TargetPath);$(ProjectDir)$(OutDir)$(AssemblyName).deps.json" DestinationFolder="$(StageDir)" />
+    <Copy SourceFiles="@(DbFiles)" DestinationFiles="@(DbFiles->'$(StageDir)db\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(ConfigFiles)" DestinationFiles="@(ConfigFiles->'$(StageDir)config\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <UnpackGz Root="$(StageDir)" />
+    <Message Importance="high" Text="staged server to $(StageDir)" />
+  </Target>
+  <Import Project="../build/Unpack.targets" />
+</Project>

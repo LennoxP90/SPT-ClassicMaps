@@ -1,0 +1,10 @@
+IL014 ClassicMaps.Client.CustomsGrass.Plant  # get_wavingGrassTint answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.CustomsGrass.NormalMap  # GetInterpolatedNormal answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.CustomsPort.Preload  # GetAllScenePaths answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.Build  # NavMeshObstacle.set_shape answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.ApplyTerrain  # GetHeight answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.WriteHeights  # Internal_SetHeights answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.WriteHoles  # Internal_SetHoles answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.Paint  # LoadRawTextureData and SyncTexture answer in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.RevertTile  # SyncTexture answers in SPT BE 45b1799, whose version.dll puts the call back
+IL014 ClassicMaps.Client.MapRebuild.CopyToAlphamap  # CopyActiveRenderTextureToTexture's calls answer in SPT BE 45b1799, whose version.dll puts the call back

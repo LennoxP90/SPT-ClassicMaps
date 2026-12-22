@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ClassicMaps.Tests/ClassicMaps.Tests.csproj" />
+  <Project Path="ClassicMaps.Server/ClassicMaps.Server.csproj" />
+  <Project Path="ClassicMaps.Client/ClassicMaps.Client.csproj" />
+</Solution>

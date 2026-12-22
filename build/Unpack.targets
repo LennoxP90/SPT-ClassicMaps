@@ -1,0 +1,27 @@
+<Project>
+  <!-- Data too big for a git host is committed gzipped (<file>.gz), but a release is itself a 7z, so shipping
+       the .gz only adds an unpack on every load. Staging unpacks each one into its plain file and drops the .gz;
+       the loaders read the plain file first. -->
+  <UsingTask TaskName="UnpackGz" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Root ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var gz in Directory.GetFiles(Root, "*.gz", SearchOption.AllDirectories))
+        {
+            var plain = gz.Substring(0, gz.Length - 3);
+            using (var input = new GZipStream(File.OpenRead(gz), CompressionMode.Decompress))
+            using (var output = File.Create(plain))
+                input.CopyTo(output);
+            File.Delete(gz);
+            Log.LogMessage(MessageImportance.High, "unpacked " + plain.Substring(Root.Length));
+        }
+        var left = Directory.GetFiles(Root, "*.gz", SearchOption.AllDirectories);
+        if (left.Length > 0) Log.LogError("a .gz is still staged: " + left[0]);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+</Project>

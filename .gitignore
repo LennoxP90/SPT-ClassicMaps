@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+dist/
+staging/
+*.7z
+
+# Map data, bundles and generated tables ship in the release archive, not in git.
+ClassicMaps.Client/plugin-data/
+ClassicMaps.Server/db/

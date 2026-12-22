@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <ModVersion>1.0.0</ModVersion>
+    <ModGuid>com.lennoxp90.classicmaps</ModGuid>
+    <ModName>ClassicMaps</ModName>
+    <PluginFolder>LennoxP90-ClassicMaps</PluginFolder>
+    <!-- Pass -p:SptRoot=<a launched SPT 5.0 client install>: the plugin builds against that install's interop assemblies. -->
+    <SptRuntime>$(SptRoot)\SPT_Runtime</SptRuntime>
+    <SptInterop>$(SptRoot)\BepInEx\interop</SptInterop>
+    <SptBepCore>$(SptRoot)\BepInEx\core</SptBepCore>
+    <SptTushonka>$(SptRoot)\BepInEx\plugins\sptushonka</SptTushonka>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <DistRoot>$(MSBuildThisFileDirectory)dist\$(Configuration)\</DistRoot>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <!-- A DLL carries the path of its pdb, and the pdb the address of its sources. Neither may name the machine or the repository it
+         was built from. The commit in the file version stays. -->
+    <PathMap>$(MSBuildThisFileDirectory)=ClassicMaps\</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>
