@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <ModVersion>1.0.0</ModVersion>
+    <ModVersion>1.0.1</ModVersion>
     <ModGuid>com.lennoxp90.classicmaps</ModGuid>
     <ModName>ClassicMaps</ModName>
     <PluginFolder>LennoxP90-ClassicMaps</PluginFolder>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: loot on classic maps got thinner with every raid until the server was restarted. Only the server needs the update to get this
+  fix, but keep client and server on the same version.
+- The server creates its settings files when they are missing instead of the archive bringing them, so an update keeps your settings.
+
 ## 1.0.0
 
 First release for SPT 5.0. Replaces MapVariants, FactoryClassic and CustomsClassic (those listings stay as they are for 4.1). Needs the SPT
