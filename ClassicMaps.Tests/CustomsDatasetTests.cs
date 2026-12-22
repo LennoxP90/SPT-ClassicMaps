@@ -46,6 +46,14 @@ public class CustomsDatasetTests
     static Location Build(Location shipped, out HashSet<string> open, out string summary)
         => CustomsRegistration.Build(shipped, Db(), Json, out open, out summary);
 
+    [Fact]
+    public void ARaidLeavesNothingBehindInTheLootTables()
+    {
+        var shipped = Shipped();
+        if (shipped is null) return;
+        LootTables.LeaveNothingBehind(Build(shipped, out _, out _));
+    }
+
     // 5.0 names exits by id; built from 4.1's names this list came out empty and every classic raid had no way out.
     [Fact]
     public void TheFourClassicPmcExitsServeBothSides()

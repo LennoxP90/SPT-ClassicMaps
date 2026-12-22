@@ -1,3 +1,4 @@
+using ClassicMaps.Server.Factory;
 using ClassicMaps.Shared;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
@@ -106,8 +107,8 @@ public static class CustomsDataset
         return new Location
         {
             Base = copy,
-            LooseLoot = new LazyLoad<LooseLoot>(() => looseLoot with { }, false),
-            StaticContainers = new LazyLoad<StaticContainerDetails>(() => staticContainers, false),
+            LooseLoot = ClassicDataset.PerRead(looseLoot),
+            StaticContainers = ClassicDataset.PerRead(staticContainers),
             StaticLoot = shipped.StaticLoot,
             StaticAmmo = shipped.StaticAmmo,
             Statics = mergedStatics,

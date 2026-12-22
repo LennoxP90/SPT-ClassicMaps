@@ -27,13 +27,14 @@ public static class HalloweenCorpses
     public static int Apply(Location halloween, Location shipped, string corpsesPath, JsonUtil jsonUtil)
     {
         var corpses = jsonUtil.Deserialize<List<HalloweenCorpse>>(File.ReadAllText(corpsesPath))!;
-        var pool = shipped.StaticLoot!.Value![PmcDead];
         var loot = halloween.StaticLoot!.Value!;
-        loot[PmcDead] = pool;
-        loot[DeadCivilian] = pool;
+        loot[PmcDead] = shipped.StaticLoot!.Value![PmcDead];
+        loot[DeadCivilian] = shipped.StaticLoot.Value![PmcDead];
+        halloween.StaticLoot = ClassicDataset.PerRead(loot);   // every read is a copy: a change has to become the table that is copied
 
         var details = halloween.StaticContainers!.Value!;
         details.StaticContainers = details.StaticContainers.Concat(corpses.Select(Entry)).ToList();
+        halloween.StaticContainers = ClassicDataset.PerRead(details);
         return corpses.Count;
     }
 

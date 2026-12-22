@@ -3,6 +3,7 @@ using ClassicMaps.Server.Variants;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Utils;
+using SPTarkov.Server.Core.Utils.Cloners;
 using SPTarkov.Server.Core.Utils.Json;
 using SysPath = System.IO.Path;
 
@@ -46,16 +47,22 @@ public static class ClassicDataset
         return new Location
         {
             Base = merged,
-            // A copy per read: the loot generator reassigns Spawnpoints and SpawnpointsForced on the object it is given (a
-            // filter per raid), which on one shared object would stack a layer on every raid. The shipped tables deserialise anew.
-            LooseLoot = new LazyLoad<LooseLoot>(() => looseLoot with { }, false),
-            StaticContainers = new LazyLoad<StaticContainerDetails>(() => staticContainers, false),
-            StaticLoot = new LazyLoad<Dictionary<MongoId, StaticLootDetails>>(() => staticLoot, false),
+            LooseLoot = PerRead(looseLoot),
+            StaticContainers = PerRead(staticContainers),
+            StaticLoot = PerRead(staticLoot),
             StaticAmmo = Read<Dictionary<string, IEnumerable<StaticAmmoDetails>>>(jsonUtil, dir, "staticAmmo.json"),
             Statics = Read<StaticContainer>(jsonUtil, dir, "statics.json"),
             AllExtracts = Read<IEnumerable<AllExtractsExit>>(jsonUtil, dir, "allExtracts.json"),
         };
     }
+
+    private static readonly ICloner Cloner = new SPTarkov.Server.Core.Utils.Cloners.FastCloner();
+
+    /// <summary>
+    /// A full copy per read, as the shipped tables give by deserialising anew. The loot generator writes the drawn item over a
+    /// point's item list, and table transformers multiply chances in place: on a shared table both last until the server restarts.
+    /// </summary>
+    internal static LazyLoad<T> PerRead<T>(T table) => new(() => Cloner.Clone(table)!, false);
 
     // A round trip through JSON is the cheapest faithful copy of the shipped base: it keeps every key
     // this build has without naming them, so it cannot drift as SPT adds more.
