@@ -51,7 +51,7 @@ namespace ClassicMaps.Client
             BindDefault(map);
             Swaps[map.Key] = swap;
             if (warnings != null) Warnings[map.Key] = warnings;
-            Plugin.Log.LogInfo($"[CM] {map.Key}: registered ({string.Join(",", map.LocationIds)})");
+            Plugin.Verbose($"[CM] {map.Key}: registered ({string.Join(",", map.LocationIds)})");
             if (!HasNavMesh(map)) Plugin.Log.LogError($"[CM] {map.Key}: plugin-data/navmesh41 lacks its classic navmesh, so bots may walk into walls; reinstall the mod");
         }
 
@@ -93,7 +93,7 @@ namespace ClassicMaps.Client
                 if (!Others.TryGetValue(map.Key, out var theirs)) Others[map.Key] = theirs = new Dictionary<string, Theirs>();
                 theirs[option.Id] = new Theirs { OnVariant = onVariant, Warnings = warnings };
                 BindDefault(map);
-                Plugin.Log.LogInfo($"[CM] {map.Key}: another mod's version '{option.Id}' registered; offered: {string.Join(",", map.Variants.Select(v => v.Id))}");
+                Plugin.Verbose($"[CM] {map.Key}: another mod's version '{option.Id}' registered; offered: {string.Join(",", map.Variants.Select(v => v.Id))}");
                 return true;
             }
             catch (Exception e)

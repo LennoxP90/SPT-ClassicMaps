@@ -36,7 +36,7 @@ namespace ClassicMaps.Client
             try
             {
                 _config.Reload();
-                Plugin.Log.LogInfo("[CM] config reloaded");
+                Plugin.Verbose("[CM] config reloaded");
             }
             catch (Exception e)
             {

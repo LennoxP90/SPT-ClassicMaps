@@ -125,7 +125,7 @@ namespace ClassicMaps.Client
                             if (text.Length > 0) set.Add(text);
                         }
                     _managed = set;
-                    Plugin.Log.LogInfo($"[CM] the server manages: {(set.Count == 0 ? "nothing" : string.Join(", ", set))}");
+                    Plugin.Verbose($"[CM] the server manages: {(set.Count == 0 ? "nothing" : string.Join(", ", set))}");
                 }
                 catch (Exception e)
                 {

@@ -63,7 +63,7 @@ public class VariantRegistry(LocationTable locationTable, JsonUtil jsonUtil, ISp
             _entries[id] = entry;
             // Rest on the shipped map: a client loads the shipped scenes unless it swaps them.
             InstallKeyed(id, MapVariant.Original);
-            logger.Info($"[CM] {entry.WireId}: registered, resting on the shipped map");
+            logger.Debug($"[CM] {entry.WireId}: registered, resting on the shipped map");
         }
     }
 
@@ -94,7 +94,7 @@ public class VariantRegistry(LocationTable locationTable, JsonUtil jsonUtil, ISp
                 entry.Variants[MapVariant.Original] = LocationFieldSet.Capture(live);
             }
             entry.Variants[word] = LocationFieldSet.Capture(variant!);
-            logger.Info($"[CM] {entry.WireId}: another mod's version '{word}' registered; the table rests on the shipped map");
+            logger.Debug($"[CM] {entry.WireId}: another mod's version '{word}' registered; the table rests on the shipped map");
             return true;
         }
     }

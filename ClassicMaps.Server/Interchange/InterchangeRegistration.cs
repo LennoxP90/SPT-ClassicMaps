@@ -28,7 +28,7 @@ public class InterchangeRegistration(
     {
         var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
         var ok = ClassicLocation.Register(locationTable, registry, jsonUtil, logger, LocationId, SysPath.Combine("interchange", LocationId), lootMode, wholeBossTable: true);
-        logger.Info($"[CM] Interchange: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
+        logger.Debug($"[CM] Interchange: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
         return Task.CompletedTask;
     }
 }

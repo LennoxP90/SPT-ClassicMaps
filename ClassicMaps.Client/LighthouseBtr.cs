@@ -28,7 +28,7 @@ namespace ClassicMaps.Client
                 _shipped = settings.LocationsWithBTR?.ToArray() ?? Array.Empty<string>();
             }
             settings.LocationsWithBTR = BtrPolicy.Locations(_shipped, LighthouseMap.LocationId, classic);
-            Plugin.Log.LogInfo($"[CM][Lighthouse] BTR maps: {string.Join(", ", settings.LocationsWithBTR)}");
+            Plugin.Verbose($"[CM][Lighthouse] BTR maps: {string.Join(", ", settings.LocationsWithBTR)}");
         }
     }
 }

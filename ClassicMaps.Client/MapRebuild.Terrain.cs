@@ -70,7 +70,7 @@ namespace ClassicMaps.Client
                 catch (System.Exception e) { Plugin.Log.LogError($"[CM][{_key}] {t.Path}: the classic ground is not complete here: {e}"); }
             }
             if (patched + missing > 0)
-                Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: ground restored on {patched} tile(s), painted {painted}, {missing} not found, in {clock.ElapsedMilliseconds} ms; heights read back within {off:0.00} m");
+                Plugin.Verbose($"[CM][{_key}] {scene.name}: ground restored on {patched} tile(s), painted {painted}, {missing} not found, in {clock.ElapsedMilliseconds} ms; heights read back within {off:0.00} m");
             if (off > 0.1f) Plugin.Log.LogError($"[CM][{_key}] {scene.name}: the ground did not take the classic heights");
         }
 

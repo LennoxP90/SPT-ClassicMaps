@@ -31,7 +31,7 @@ public class LighthouseRegistration(
     {
         var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
         var ok = ClassicLocation.Register(locationTable, registry, jsonUtil, logger, LocationId, SysPath.Combine("lighthouse", LocationId), lootMode, DropTransits, wholeBossTable: true);
-        logger.Info($"[CM] Lighthouse: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
+        logger.Debug($"[CM] Lighthouse: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
         return Task.CompletedTask;
     }
 }

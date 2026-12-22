@@ -40,7 +40,7 @@ namespace ClassicMaps.Client
                 return;
             }
             Variant = wanted;
-            Plugin.Log.LogInfo($"[CM][Labs] geometry set to {VariantDisplay.For(Map, wanted)}");
+            Plugin.Verbose($"[CM][Labs] geometry set to {VariantDisplay.For(Map, wanted)}");
         }
     }
 }

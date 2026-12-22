@@ -72,7 +72,7 @@ namespace ClassicMaps.Client
                     count++;
                 }
                 var made = AddPoints(patrols, containers.Where(c => !claimed.Contains(c.Pointer)).ToList());
-                Plugin.Log.LogInfo($"[CM][Customs] AI loot points: {linked.Count} linked by id, {count} of {points.Count} more linked to the classic container beside them, {made} made for the classic containers no point stood by, {cleared} loot cluster(s) cleared");
+                Plugin.Verbose($"[CM][Customs] AI loot points: {linked.Count} linked by id, {count} of {points.Count} more linked to the classic container beside them, {made} made for the classic containers no point stood by, {cleared} loot cluster(s) cleared");
 
                 // Loose loot: a point names the shipped spawn's id, which no classic item carries.
                 var loose = patrols.SimpleLootPoints.ToArray().Where(p => p != null && p._spawnedItem == null).ToList();
@@ -85,7 +85,7 @@ namespace ClassicMaps.Client
                     loose[i]._spawnedItem = items[take[i]].Item;
                     given++;
                 }
-                Plugin.Log.LogInfo($"[CM][Customs] AI loot points: {given} of {loose.Count} loose-loot point(s) given the classic item beside them ({items.Count} item(s) in the world)");
+                Plugin.Verbose($"[CM][Customs] AI loot points: {given} of {loose.Count} loose-loot point(s) given the classic item beside them ({items.Count} item(s) in the world)");
             }
 
             // A classic container with no loot point near it gets one of its own: standing on the navmesh beside it, tied
@@ -121,7 +121,7 @@ namespace ClassicMaps.Client
         internal static void AddCover(AICoversData covers, Dictionary<(int, int), List<GroupPoint>> grid)
         {
             var added = Add(covers, grid, out var offered, out var why);
-            Plugin.Log.LogInfo($"[CM][Customs] cover points: {added} of {offered} classic spot(s) added ({why}), {covers.Points.Count} in all");
+            Plugin.Verbose($"[CM][Customs] cover points: {added} of {offered} classic spot(s) added ({why}), {covers.Points.Count} in all");
         }
 
         // Each classic spot is [x, y, z, wallX, wallZ]. The wall's side and height are read off the geometry, not the

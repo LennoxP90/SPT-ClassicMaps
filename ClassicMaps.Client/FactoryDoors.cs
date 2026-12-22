@@ -33,18 +33,9 @@ namespace ClassicMaps.Client
         static IEnumerable<T> All<T>(Scene scene) where T : Component
             => scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true));
 
-        // Every loaded event scene's registry, so a door in one scene reaches the registry that lives in another.
-        static LocationScene FindHost()
-        {
-            for (var i = 0; i < SceneManager.sceneCount; i++)
-            {
-                var s = SceneManager.GetSceneAt(i);
-                if (!s.isLoaded || !s.name.StartsWith("Factory_Event", StringComparison.Ordinal)) continue;
-                var host = All<LocationScene>(s).FirstOrDefault();
-                if (host != null) return host;
-            }
-            return null;
-        }
+        // Every loaded event scene's registry: most scenes carry their own, some are empty, and an object may be listed in any.
+        static List<LocationScene> Registries() => Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+            .Where(s => s.isLoaded && s.name.StartsWith("Factory_Event", StringComparison.Ordinal)).SelectMany(All<LocationScene>).ToList();
 
         static void Fill(Scene scene)
         {
@@ -52,8 +43,9 @@ namespace ClassicMaps.Client
             if (doors.Length == 0) return;
 
             var shared = doors.GroupBy(d => d.Id).Count(g => !string.IsNullOrEmpty(g.Key) && g.Count() > 1);
-            if (shared > 0) Plugin.Log.LogInfo($"[CM][FactoryDoors] {scene.name}: {shared} id(s) are used by more than one of its objects");
-            var host = FindHost();
+            if (shared > 0) Plugin.Verbose($"[CM][FactoryDoors] {scene.name}: {shared} id(s) are used by more than one of its objects");
+            var registries = Registries();
+            var host = registries.FirstOrDefault();
             if (host == null)
             {
                 // Added switched off with empty lists, then switched on so its Awake registers what it holds.
@@ -64,13 +56,15 @@ namespace ClassicMaps.Client
                 host.LootableContainers = new Il2CppReferenceArray<LootableContainer>(0L);
                 host.WorldInteractiveObjects = new Il2CppReferenceArray<WorldInteractiveObject>(doors);
                 go.SetActive(true);
-                Plugin.Log.LogInfo($"[CM][FactoryDoors] {scene.name}: no LocationScene found, added one listing {doors.Length} interactive object(s), " +
+                Plugin.Verbose($"[CM][FactoryDoors] {scene.name}: no LocationScene found, added one listing {doors.Length} interactive object(s), " +
                                    $"{doors.Count(d => !string.IsNullOrEmpty(d.KeyId))} keyed");
                 return;
             }
 
             var listed = host.WorldInteractiveObjects == null ? new List<WorldInteractiveObject>() : host.WorldInteractiveObjects.ToList();
-            var known = new HashSet<IntPtr>(listed.Select(o => o.Pointer));
+            // Listed twice, an object makes the game's trigger module throw on the double id and stay empty for the raid.
+            var known = new HashSet<IntPtr>(registries.Where(l => l.WorldInteractiveObjects != null)
+                .SelectMany(l => l.WorldInteractiveObjects).Where(o => o != null).Select(o => o.Pointer));
             var missing = doors.Where(d => !known.Contains(d.Pointer)).ToList();
             if (missing.Count > 0)
             {
@@ -80,8 +74,8 @@ namespace ClassicMaps.Client
                 host.WorldInteractiveObjects = array;
                 host._typeToContainer[Il2CppType.Of<WorldInteractiveObject>()] = new Il2CppSystem.Array(array.Pointer);
             }
-            Plugin.Log.LogInfo($"[CM][FactoryDoors] {scene.name}: {doors.Length} active interactive object(s), {missing.Count} added to the registry " +
-                               $"({listed.Count} listed, {listed.Count(d => !string.IsNullOrEmpty(d.KeyId))} keyed)");
+            Plugin.Verbose($"[CM][FactoryDoors] {scene.name}: {doors.Length} active interactive object(s), {missing.Count} added to the registry " +
+                               $"({known.Count} already listed in {registries.Count} registries, {doors.Count(d => !string.IsNullOrEmpty(d.KeyId))} keyed here)");
         }
     }
 }

@@ -30,7 +30,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new ScreenShowPatch().Enable();
-            Plugin.Log.LogInfo("[CM] map prompt armed");
+            Plugin.Verbose("[CM] map prompt armed");
         }
 
         internal sealed class ScreenShowPatch : ModulePatch
@@ -52,7 +52,7 @@ namespace ClassicMaps.Client
 
             Replace(screen._acceptButton, () => OnAdvance(screen, ready: false));
             Replace(screen._readyButton, () => OnAdvance(screen, ready: true));
-            Plugin.Log.LogInfo("[CM] map screen Next and Ready rewired");
+            Plugin.Verbose("[CM] map screen Next and Ready rewired");
         }
 
         static void Replace(DefaultUIButton button, Action onClick)
@@ -73,7 +73,7 @@ namespace ClassicMaps.Client
             {
                 try
                 {
-                    Plugin.Log.LogInfo($"[CM] advancing ({(ready ? "Ready" : "Next")}) with raidMode={controller?.RaidSettings?.RaidMode}");
+                    Plugin.Verbose($"[CM] advancing ({(ready ? "Ready" : "Next")}) with raidMode={controller?.RaidSettings?.RaidMode}");
                     if (ready) controller.ShowReadyScreen(); else controller.ShowNextScreen();
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM] advancing the map screen failed: {e}"); }
@@ -86,7 +86,7 @@ namespace ClassicMaps.Client
                 // RaidMode is what the menu gates the insurance screen on (Online only); logged because the
                 // first raid of a session skips insurance and nothing yet says why.
                 var settings = controller?.RaidSettings;
-                Plugin.Log.LogInfo($"[CM] {(ready ? "Ready" : "Next")}: location '{(locationId.Length == 0 ? "none" : locationId)}', managed={map != null}, ask={ClientMaps.Prompt}, "
+                Plugin.Verbose($"[CM] {(ready ? "Ready" : "Next")}: location '{(locationId.Length == 0 ? "none" : locationId)}', managed={map != null}, ask={ClientMaps.Prompt}, "
                                    + $"raidMode={settings?.RaidMode}, pmc={settings?.IsPmc}");
                 if (map == null) { advance(); return; }
 
@@ -142,7 +142,7 @@ namespace ClassicMaps.Client
                 else
                 {
                     RaidChoice.Set(locationId, recorded);
-                    Plugin.Log.LogInfo($"[CM] {source} chose {VariantDisplay.For(map, recorded)}");
+                    Plugin.Verbose($"[CM] {source} chose {VariantDisplay.For(map, recorded)}");
 
                     // Here and not on the load path: the raid is not even created yet.
                     RaidChoice.Apply(locationId, recorded, "the map screen");

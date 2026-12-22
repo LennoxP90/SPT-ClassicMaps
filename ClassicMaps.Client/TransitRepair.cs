@@ -26,7 +26,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new Placement().Enable();
-            Plugin.Log.LogInfo("[CM][Transits] armed");
+            Plugin.Verbose("[CM][Transits] armed");
         }
 
         internal sealed class Placement : ModulePatch
@@ -51,7 +51,7 @@ namespace ClassicMaps.Client
                         if ((was - wanted).sqrMagnitude < 0.01f) continue;
 
                         point.transform.position = wanted;
-                        Plugin.Log.LogInfo($"[CM][Transits] moved '{point.name}' from {was} to {wanted}");
+                        Plugin.Verbose($"[CM][Transits] moved '{point.name}' from {was} to {wanted}");
                     }
                 }
                 catch (Exception e)

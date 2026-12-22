@@ -31,7 +31,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new TransitZonePatch().Enable();
-            Plugin.Log.LogInfo("[CM] transit claim armed");
+            Plugin.Verbose("[CM] transit claim armed");
         }
 
         internal static void Forget()
@@ -104,7 +104,7 @@ namespace ClassicMaps.Client
                 ? $"Transit is going to {label}"
                 : $"Transit set to {label}";
             Notify(message);
-            Plugin.Log.LogInfo($"[CM] transit to '{destination}': {outcome} -> {winner}");
+            Plugin.Verbose($"[CM] transit to '{destination}': {outcome} -> {winner}");
         }
 
         static void Notify(string message)

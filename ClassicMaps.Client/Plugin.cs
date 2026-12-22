@@ -25,6 +25,7 @@ namespace ClassicMaps.Client
         const string HeadlessGuid = "com.fika.headless";
         internal static bool Headless;
 
+        static ConfigEntry<bool> VerboseLogging;
         internal static ConfigEntry<bool> SpatialRouting;
         internal static ConfigEntry<bool> WirePortals;
         internal static ConfigEntry<bool> CameraReport;
@@ -36,6 +37,12 @@ namespace ClassicMaps.Client
         static readonly List<Action> UpdateHandlers = new List<Action>();
         static readonly List<Action> GuiHandlers = new List<Action>();
 
+        /// <summary>What went as it should: written only with Verbose Logging on.</summary>
+        internal static void Verbose(string text)
+        {
+            if (VerboseLogging.Value) Log.LogInfo(text);
+        }
+
         internal static void OnUpdate(Action handler) => UpdateHandlers.Add(handler);
         internal static void OnGui(Action handler) => GuiHandlers.Add(handler);
 
@@ -43,10 +50,10 @@ namespace ClassicMaps.Client
         {
             Log = base.Log;
             Headless = IL2CPPChainloader.Instance.Plugins.ContainsKey(HeadlessGuid);
-            if (Headless) Log.LogInfo("[CM] headless host: map UI, hotkeys, culling stand-down and shader rebinding are off; map data and bot logic stay on");
             Cfg = Config;
             PluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             BindConfig();
+            if (Headless) Verbose("[CM] headless host: map UI, hotkeys, culling stand-down and shader rebinding are off; map data and bot logic stay on");
 
             Safe(nameof(ClientMaps), () => ClientMaps.Install(Config));
             Safe(nameof(ConfigReload), () => ConfigReload.Install(Config));
@@ -106,6 +113,9 @@ namespace ClassicMaps.Client
             SkipModules = Config.Bind("Diagnostics", "SkipModules", "", Hidden(
                 "Comma-separated module names (as the log's install lines name them) NOT to install at game start, "
                 + "so a fault can be bisected without a rebuild. Empty = everything installs."));
+
+            VerboseLogging = Config.Bind("Debug", "Verbose Logging", false, Shown(
+                "Writes detailed diagnostics to the BepInEx log.", 0));
 
             CameraReport = Config.Bind("Diagnostics", "CameraReport", false, Hidden(
                 "Once per Factory raid, log what the render camera and its effects prefab carry."));

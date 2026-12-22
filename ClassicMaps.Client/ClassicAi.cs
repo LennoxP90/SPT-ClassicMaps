@@ -84,7 +84,7 @@ namespace ClassicMaps.Client
                     cut++;
                 }
             }
-            Plugin.Log.LogInfo($"[CM] {_map}: AI core points: {moved} of {cores.Count} set onto the classic navmesh, {off} too far off it, {cut} of {links} link(s) without a way taken out");
+            Plugin.Verbose($"[CM] {_map}: AI core points: {moved} of {cores.Count} set onto the classic navmesh, {off} too far off it, {cut} of {links} link(s) without a way taken out");
         }
 
         // One within OnMesh is set onto the navmesh; the rest leave the patrol lists and the voxels a bot searches.
@@ -129,7 +129,7 @@ namespace ClassicMaps.Client
                 if (NavMesh.SamplePosition(c.CenterPosition, out var hit, OnMesh, NavMesh.AllAreas)) c._centerPosition = hit.position;
                 else { clusters.RemoveAt(i); gone++; }
             }
-            Plugin.Log.LogInfo($"[CM] {_map}: AI loot points: {dead.Count} off the classic navmesh removed, {moved} set onto it, {gone} of {all} loot cluster(s) removed");
+            Plugin.Verbose($"[CM] {_map}: AI loot points: {dead.Count} off the classic navmesh removed, {moved} set onto it, {gone} of {all} loot cluster(s) removed");
         }
 
         /// <summary>
@@ -176,7 +176,7 @@ namespace ClassicMaps.Client
                 zone.SpawnPointMarkers?.Clear();
                 closed.Add(zone.name);
             }
-            Plugin.Log.LogInfo($"[CM] {_map}: patrols: {moved} point(s) set onto the classic navmesh, {dropped} dropped, " +
+            Plugin.Verbose($"[CM] {_map}: patrols: {moved} point(s) set onto the classic navmesh, {dropped} dropped, " +
                                (closed.Count == 0 ? "no zone closed" : "closed to spawns: " + string.Join(", ", closed)));
         }
 
@@ -272,7 +272,7 @@ namespace ClassicMaps.Client
                 else { voxel._closetsPointId = 0; voxel.PointStartSearch = null; orphaned++; }
             }
 
-            Plugin.Log.LogInfo($"[CM] {_map}: AI cover points: {dead.Count} off the classic navmesh removed, {set} set onto it, {orphaned} voxel(s) left " +
+            Plugin.Verbose($"[CM] {_map}: AI cover points: {dead.Count} off the classic navmesh removed, {set} set onto it, {orphaned} voxel(s) left " +
                                $"with no start point, {covers.Points.Count} left, {watch.ElapsedMilliseconds} ms");
             if (_map == CustomsMap.LocationId) CustomsAi.AddCover(covers, grid);
         }

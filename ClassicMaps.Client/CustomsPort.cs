@@ -43,9 +43,9 @@ namespace ClassicMaps.Client
             RaidLifecycle.SceneLoaded += scene =>
             {
                 if (CustomsScenes.IsClassicScene(scene.name))
-                    Plugin.Log.LogInfo($"[CM][Customs] {scene.name} loaded: {scene.rootCount} root object(s)");
+                    Plugin.Verbose($"[CM][Customs] {scene.name} loaded: {scene.rootCount} root object(s)");
             };
-            Plugin.Log.LogInfo("[CM][Customs] armed");
+            Plugin.Verbose("[CM][Customs] armed");
         }
 
         /// <summary>Loads the map bundle once for the session, after checking it against its stamp. False when unusable.</summary>
@@ -70,7 +70,7 @@ namespace ClassicMaps.Client
                 if (_bundle == null) return Refuse($"the bundle did not load from {bundlePath}");
                 _scenePaths = _bundle.GetAllScenePaths();
                 if (_scenePaths.Length == 0) return Refuse("the map bundle holds no scene");
-                Plugin.Log.LogInfo($"[CM][Customs] map bundle loaded in {watch.ElapsedMilliseconds} ms: {string.Join(", ", _scenePaths)}");
+                Plugin.Verbose($"[CM][Customs] map bundle loaded in {watch.ElapsedMilliseconds} ms: {string.Join(", ", _scenePaths)}");
                 return true;
             }
             catch (Exception e)
@@ -158,7 +158,7 @@ namespace ClassicMaps.Client
                 keys[i].rcid = want[i];
             }
             for (int i = keys.Count - 1; i >= want.Count; i--) keys.RemoveAt(i);
-            Plugin.Log.LogInfo($"[CM][Customs] preset now loads {keys.Count} scene(s): {string.Join(", ", want)}");
+            Plugin.Verbose($"[CM][Customs] preset now loads {keys.Count} scene(s): {string.Join(", ", want)}");
         }
 
         static void Revert(KeyList keys, Snapshot snapshot)

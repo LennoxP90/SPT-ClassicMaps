@@ -32,7 +32,7 @@ namespace ClassicMaps.Client
             if (!_instance.valid) return;
             _instance.Remove();
             _instance = default;
-            Plugin.Log.LogInfo("[CM] classic navmesh taken out");
+            Plugin.Verbose("[CM] classic navmesh taken out");
         }
 
         internal static string PathFor(string locationId) => ClientMaps.DataPath("navmesh41", LocationId.NavMeshFile(locationId));
@@ -59,7 +59,7 @@ namespace ClassicMaps.Client
                     if (ClientMaps.Set.For(id) == null) return;
                     // One line for every raid on a managed map, so a log always says which navmesh its bots walked.
                     var choice = id == RaidChoice.SessionLocationId ? RaidChoice.SessionChoice : null;
-                    if (!MapVariant.IsClassic(choice)) Plugin.Log.LogInfo($"[CM] {id}: bots walk the scene's own navmesh ({choice ?? "no choice recorded"})");
+                    if (!MapVariant.IsClassic(choice)) Plugin.Verbose($"[CM] {id}: bots walk the scene's own navmesh ({choice ?? "no choice recorded"})");
                     else if (Place(id, needsScene: true)) Injected?.Invoke(id);
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM] classic navmesh injection failed: {e}"); }
@@ -90,7 +90,7 @@ namespace ClassicMaps.Client
                 if (!added.valid) { Plugin.Log.LogError($"[CM] {id}: the engine refused the classic navmesh; the scene's stays"); return false; }
                 foreach (var surface in surfaces) surface.RemoveData();
                 _instance = added;
-                Plugin.Log.LogInfo($"[CM] {id}: classic navmesh in place of the scene's ({surfaces.Length} surface(s) removed), in {clock.ElapsedMilliseconds} ms");
+                Plugin.Verbose($"[CM] {id}: classic navmesh in place of the scene's ({surfaces.Length} surface(s) removed), in {clock.ElapsedMilliseconds} ms");
                 return true;
             }
             finally { ClientBundles.Unload(path); }

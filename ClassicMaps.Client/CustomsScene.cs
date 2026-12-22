@@ -62,7 +62,7 @@ namespace ClassicMaps.Client
                 culling._transform = culling.transform;
                 fixedCount++;
             }
-            Plugin.Log.LogInfo($"[CM][Customs] culling lights: {fixedCount} anchored to their own transform");
+            Plugin.Verbose($"[CM][Customs] culling lights: {fixedCount} anchored to their own transform");
         }
 
         static void Step(string what, Scene scene, Action<Scene> step)
@@ -93,7 +93,7 @@ namespace ClassicMaps.Client
                 lost[i].Id = ids[i];
                 lost[i].RegisterForNetwork();
             }
-            Plugin.Log.LogInfo($"[CM][Customs] {scene.name}: {lost.Length} lamp(s) that lost their network id registered under a classic id");
+            Plugin.Verbose($"[CM][Customs] {scene.name}: {lost.Length} lamp(s) that lost their network id registered under a classic id");
         }
 
         static IEnumerable<T> All<T>(Scene scene) where T : Component
@@ -135,7 +135,7 @@ namespace ClassicMaps.Client
                 .Where(o => o.gameObject.activeInHierarchy || kept.Contains(o.Pointer)).ToArray());
 
             host.SetActive(true);
-            Plugin.Log.LogInfo($"[CM][Customs] {scene.name}: registered {ls.LootableContainers.Length} loot container(s), " +
+            Plugin.Verbose($"[CM][Customs] {scene.name}: registered {ls.LootableContainers.Length} loot container(s), " +
                                $"{ls.WorldInteractiveObjects.Length} interactive object(s) ({emptied} other list(s) left empty)");
         }
 
@@ -155,7 +155,7 @@ namespace ClassicMaps.Client
                 if (w.TorqueRandomMinMaxCoefs == Vector2.zero) { w.TorqueRandomMinMaxCoefs = new Vector2(2f, 6f); changed = true; }
                 if (changed) mended++;
             }
-            if (mended > 0) Plugin.Log.LogInfo($"[CM][Customs] windows: {mended} of {windows} given the game's glass values");
+            if (mended > 0) Plugin.Verbose($"[CM][Customs] windows: {mended} of {windows} given the game's glass values");
         }
 
         const string WireBank = "BarbedWire";
@@ -223,7 +223,7 @@ namespace ClassicMaps.Client
                                     foreach (var clip in variant.Clips)
                                         if (clip != null && clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData();
             }
-            Plugin.Log.LogInfo($"[CM][Customs] barbed wire: {wires.Length} wire(s), {silent.Length} silent, " +
+            Plugin.Verbose($"[CM][Customs] barbed wire: {wires.Length} wire(s), {silent.Length} silent, " +
                                (bank != null ? $"bound to '{bank.name}' ({(HasClip(bank) ? "has clips" : "NO clips")})" : $"no loaded bank named '{WireBank}' among {banks.Length}"));
         }
 
@@ -241,9 +241,9 @@ namespace ClassicMaps.Client
                 var at = Ground((float)target.X, (float)target.Z);
                 exit.transform.position = at;
                 moved++;
-                Plugin.Log.LogInfo($"[CM][Customs] exit '{name}' moved to {target.Name}'s spot ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
+                Plugin.Verbose($"[CM][Customs] exit '{name}' moved to {target.Name}'s spot ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
             }
-            Plugin.Log.LogInfo($"[CM][Customs] {moved} exit(s) moved to the classic spots");
+            Plugin.Verbose($"[CM][Customs] {moved} exit(s) moved to the classic spots");
         }
 
         static CustomsExit Nearest(Vector3 at)
@@ -282,7 +282,7 @@ namespace ClassicMaps.Client
                 if (whole)
                     foreach (var lamp in root.GetComponentsInChildren<LampController>(true)) lamp.enabled = false;
             }
-            Plugin.Log.LogInfo($"[CM][Customs] DesignMain leftovers: {disarmed} group(s) disarmed, {drawn} renderer(s), {lights} light(s), " +
+            Plugin.Verbose($"[CM][Customs] DesignMain leftovers: {disarmed} group(s) disarmed, {drawn} renderer(s), {lights} light(s), " +
                                $"{solid} collider(s), {sounds} sound(s) off");
         }
 
@@ -296,7 +296,7 @@ namespace ClassicMaps.Client
             var floor = LayerMask.NameToLayer("LowPolyCollider");
             Physics.IgnoreLayerCollision(LayerMask.NameToLayer("Deadbody"), floor, !classic);
             Physics.IgnoreLayerCollision(LayerMask.NameToLayer("Loot"), floor, !classic);
-            Plugin.Log.LogInfo($"[CM][Customs] bodies and dropped items {(classic ? "rest on" : "no longer rest on")} walking colliders");
+            Plugin.Verbose($"[CM][Customs] bodies and dropped items {(classic ? "rest on" : "no longer rest on")} walking colliders");
         }
     }
 }

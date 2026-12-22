@@ -62,7 +62,7 @@ namespace ClassicMaps.Client
                         foreach (var bundle in map._data.Guns.Guns.SelectMany(g => new[] { g.Bundle }.Concat(g.Extra)).Distinct())
                         {
                             resources.Add(new ResourceKey { path = bundle });
-                            Plugin.Log.LogInfo($"[CM][{map._key}] raid load list gains {bundle} for the mounted guns");
+                            Plugin.Verbose($"[CM][{map._key}] raid load list gains {bundle} for the mounted guns");
                         }
                     }
                 }
@@ -148,7 +148,7 @@ namespace ClassicMaps.Client
             int listed = 0;
             foreach (var (sceneName, weapons) in byScene)
                 listed = AppendRegistered(SceneManager.GetSceneByName(sceneName), weapons, h => h.StationaryWeapons, (h, a) => h.StationaryWeapons = a);
-            Plugin.Log.LogInfo($"[CM][{_key}] mounted guns: built {built}, {missing} not built; LocationScene now lists {listed} stationary weapon(s)");
+            Plugin.Verbose($"[CM][{_key}] mounted guns: built {built}, {missing} not built; LocationScene now lists {listed} stationary weapon(s)");
             _rogueReportAt = Time.time + 45f;
             // A link the controller already initialised found no gun and gave up; bind it now.
             _links.RemoveAll(l => l == null);
@@ -165,7 +165,7 @@ namespace ClassicMaps.Client
             foreach (var link in _links)
             {
                 var p = link.Position;
-                Plugin.Log.LogInfo($"[CM][{_key}] gun link at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}) ({when}): gun {Safe(() => link.Weapon == null ? "NONE" : link.Weapon._id)}, "
+                Plugin.Verbose($"[CM][{_key}] gun link at ({p.x:0.0}, {p.y:0.0}, {p.z:0.0}) ({when}): gun {Safe(() => link.Weapon == null ? "NONE" : link.Weapon._id)}, "
                     + $"badLoad {Safe(() => link.BadLoad.ToString())}, ammo {Safe(() => link.HaveAmmo().ToString())}, owner {Safe(() => link.CurOwnerId.ToString())}, "
                     + $"core {link._corePointId} group {Safe(() => link.CorePointInGame == null ? "NONE" : link.CorePointInGame.ConnectionGroupId.ToString())}, "
                     + $"navmesh {Safe(() => NavMesh.SamplePosition(p, out var hit, 5f, NavMesh.AllAreas) ? $"{Vector3.Distance(p, hit.position):0.00} m away ({hit.position.y - p.y:+0.00;-0.00} m up)" : "none within 5 m")}");
@@ -189,7 +189,7 @@ namespace ClassicMaps.Client
                 var pos = bot.Position;
                 var near = string.Join("; ", _links.Where(l => l != null).Select(l =>
                     $"{Safe(() => l.Weapon == null ? "NONE" : l.Weapon._id)} {Vector3.Distance(pos, l.Position):0} m free {Safe(() => l.IsFree(bot.Id).ToString())}"));
-                Plugin.Log.LogInfo($"[CM][{_key}] rogue {bot.Id} at ({pos.x:0.0}, {pos.y:0.0}, {pos.z:0.0}): connection group {Safe(() => bot.VoxelesPersonalData.GetLastConnectionId().ToString())}; {near}");
+                Plugin.Verbose($"[CM][{_key}] rogue {bot.Id} at ({pos.x:0.0}, {pos.y:0.0}, {pos.z:0.0}): connection group {Safe(() => bot.VoxelesPersonalData.GetLastConnectionId().ToString())}; {near}");
                 // What the rogue concluded when it was created, against what the same search finds now: the
                 // strategy asks TryFindClosests once, in its constructor, and never again unless it said yes.
                 var strategy = Safe(() =>
@@ -202,7 +202,7 @@ namespace ClassicMaps.Client
                     var found = bot.WeaponManager.Stationary.TryFindClosests(pos, false, out var link);
                     return $"TryFindClosests now {found}{(link == null || link.Weapon == null ? "" : " -> " + link.Weapon._id)}";
                 });
-                Plugin.Log.LogInfo($"[CM][{_key}] rogue {bot.Id}: {strategy}; {now}; {GunState(bot, bot.Brain?.BaseBrain?.TryCast<ExUsecLayersStrategy>())}");
+                Plugin.Verbose($"[CM][{_key}] rogue {bot.Id}: {strategy}; {now}; {GunState(bot, bot.Brain?.BaseBrain?.TryCast<ExUsecLayersStrategy>())}");
             }
         }
 
@@ -269,7 +269,7 @@ namespace ClassicMaps.Client
             strategy._stationaryClose = null;
             if (link != null && link.CurOwnerId == bot.Id) link.ClearOwner();   // free for another rogue
             _offered.Remove(bot.Id);
-            Plugin.Log.LogInfo($"[CM][{_key}] rogue {bot.Id} let go of {link?.Weapon?._id}: not taken in {TakeWithin:0} s, "
+            Plugin.Verbose($"[CM][{_key}] rogue {bot.Id} let go of {link?.Weapon?._id}: not taken in {TakeWithin:0} s, "
                 + $"{Vector3.Distance(bot.Position, link.Position):0.0} m from it");
         }
 
@@ -285,7 +285,7 @@ namespace ClassicMaps.Client
             if (status != NavMeshPathStatus.PathComplete)
             {
                 if (_unreachable.Add((bot.Id, near.Weapon._id)))
-                    Plugin.Log.LogInfo($"[CM][{_key}] rogue {bot.Id}: {near.Weapon._id} is out of reach ({status}); not offered");
+                    Plugin.Verbose($"[CM][{_key}] rogue {bot.Id}: {near.Weapon._id} is out of reach ({status}); not offered");
                 return;
             }
             if (!bot.WeaponManager.Stationary.TryFindClosests(bot.Position, true, out var link) || link == null) return;
@@ -298,7 +298,7 @@ namespace ClassicMaps.Client
             strategy.ActivateLayer(StationaryLayer);
             _rogueGunsDone.Add(bot.Id);
             _offered[bot.Id] = (Time.time, link);
-            Plugin.Log.LogInfo($"[CM][{_key}] rogue {bot.Id} takes {link.Weapon._id} (layer {StationaryLayer} {(added ? "added" : "already there")}, on); {GunState(bot, strategy)}");
+            Plugin.Verbose($"[CM][{_key}] rogue {bot.Id} takes {link.Weapon._id} (layer {StationaryLayer} {(added ? "added" : "already there")}, on); {GunState(bot, strategy)}");
         }
 
         // Everything the stationary layer checks before it runs (4.1: suppress logic usable, a free bound gun, ammo).
@@ -387,7 +387,7 @@ namespace ClassicMaps.Client
                 _links.Add(link);
             }
             host.Weapons = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<StationaryWeaponLink>(links.ToArray());
-            Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: added {_data.Guns.Links.Count} gun link(s); the AI's stationary controller lists {links.Count}");
+            Plugin.Verbose($"[CM][{_key}] {scene.name}: added {_data.Guns.Links.Count} gun link(s); the AI's stationary controller lists {links.Count}");
         }
 
         sealed class GunFile

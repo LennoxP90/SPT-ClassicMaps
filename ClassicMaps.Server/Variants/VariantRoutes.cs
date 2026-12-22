@@ -97,7 +97,7 @@ public class VariantRoutes(
 
         // This POST lands while the player is still on the map screen, before the raid is built.
         registry.Install(locationId, variant);
-        logger.Info($"[CM] {sessionId} chose '{variant}' for '{locationId}'; the table now serves {registry.Installed(locationId)}");
+        logger.Debug($"[CM] {sessionId} chose '{variant}' for '{locationId}'; the table now serves {registry.Installed(locationId)}");
         return http.NoBody(new VariantChoiceResponse { Variant = variant });
     }
 
@@ -118,7 +118,7 @@ public class VariantRoutes(
         choiceStore.Serving(locationId, winner);
         if (outcome != TransitClaimStore.Outcome.Joined)
         {
-            logger.Info($"[CM] {sessionId} {(outcome == TransitClaimStore.Outcome.Changed ? "changed the transit to" : "claimed")} '{winner}' for '{locationId}'");
+            logger.Debug($"[CM] {sessionId} {(outcome == TransitClaimStore.Outcome.Changed ? "changed the transit to" : "claimed")} '{winner}' for '{locationId}'");
         }
         else
         {

@@ -28,7 +28,7 @@ namespace ClassicMaps.Client
                 var child = __instance.GetComponentInChildren<BallisticCollider>(true);
                 if (child == null) return false;
                 __instance.BallisticCollider = child;
-                Plugin.Log.LogInfo($"[CM][Lamps] {__instance.name}: ballistic collider wired from its child {child.name}");
+                Plugin.Verbose($"[CM][Lamps] {__instance.name}: ballistic collider wired from its child {child.name}");
                 return true;
             }
         }

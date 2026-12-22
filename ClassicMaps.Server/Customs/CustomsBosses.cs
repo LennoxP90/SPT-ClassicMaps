@@ -117,7 +117,7 @@ public class CustomsBossLoad(CustomsBossList bosses, ISptLogger<CustomsBossLoad>
     {
         // Every registration has run by now: a background table parse none of them took must not stay held.
         ClassicTablePrefetch.Clear();
-        logger.Info($"[CM] classic Customs bosses after every mod loaded: {bosses.Apply()}");
+        logger.Debug($"[CM] classic Customs bosses after every mod loaded: {bosses.Apply()}");
         return Task.CompletedTask;
     }
 }
@@ -142,7 +142,7 @@ public class CustomsBossRaidHook(JsonUtil jsonUtil, CustomsBossList bosses, ISpt
     {
         if (string.Equals(location, CustomsRegistration.LocationId, StringComparison.OrdinalIgnoreCase))
         {
-            try { logger.Info($"[CM] classic Customs bosses at {when}: {bosses.Apply()}"); }
+            try { logger.Debug($"[CM] classic Customs bosses at {when}: {bosses.Apply()}"); }
             catch (Exception e) { logger.Error($"[CM] Customs boss rules could not be applied at {when}; the list is served as it stands: {e}"); }
         }
         return ValueTask.FromResult(output ?? "");

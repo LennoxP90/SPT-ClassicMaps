@@ -36,7 +36,7 @@ namespace ClassicMaps.Client
             }
             if (zones.Count > 0) registered = Register(scene, zones);
             if (moved + cloned + disarmed + missing > 0)
-                Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: mines moved {moved}, cloned {cloned}, disarmed {disarmed}, {missing} failed or not found; LocationScene now lists {registered} border zone(s)");
+                Plugin.Verbose($"[CM][{_key}] {scene.name}: mines moved {moved}, cloned {cloned}, disarmed {disarmed}, {missing} failed or not found; LocationScene now lists {registered} border zone(s)");
         }
 
         bool ApplyMine(Scene scene, Mine m, List<BorderZone> zones)

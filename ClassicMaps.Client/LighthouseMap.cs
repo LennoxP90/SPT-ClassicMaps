@@ -33,7 +33,7 @@ namespace ClassicMaps.Client
             }
             Variant = wanted;
             Plugin.Safe(nameof(LighthouseBtr), () => LighthouseBtr.Apply(MapVariant.IsClassic(wanted)));
-            Plugin.Log.LogInfo($"[CM][Lighthouse] geometry set to {VariantDisplay.For(Map, wanted)}");
+            Plugin.Verbose($"[CM][Lighthouse] geometry set to {VariantDisplay.For(Map, wanted)}");
         }
     }
 }

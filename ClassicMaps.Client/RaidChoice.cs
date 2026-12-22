@@ -48,7 +48,7 @@ namespace ClassicMaps.Client
                 if (map == null) return;
                 var wanted = MapVariant.Normalise(variant);
                 ClientMaps.Switch(map, wanted);
-                Plugin.Log.LogInfo($"[CM] {map.Key}: {VariantDisplay.For(map, wanted)} from {source}");
+                Plugin.Verbose($"[CM] {map.Key}: {VariantDisplay.For(map, wanted)} from {source}");
             }
             catch (Exception e)
             {

@@ -20,7 +20,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new RaidStartPatch().Enable();
-            Plugin.Log.LogInfo("[CM] raid start sync armed");
+            Plugin.Verbose("[CM] raid start sync armed");
         }
 
         // Returns an il2cpp Task: a prefix only, nothing here awaits it.
@@ -64,7 +64,7 @@ namespace ClassicMaps.Client
                         return;
                     }
 
-                    Plugin.Log.LogInfo($"[CM] no choice was made for '{locationId}' on this client{(inTransition ? " (a transit)" : "")}; "
+                    Plugin.Verbose($"[CM] no choice was made for '{locationId}' on this client{(inTransition ? " (a transit)" : "")}; "
                                        + $"the server says '{answer}'");
                     RaidChoice.Set(locationId, answer);
                     RaidChoice.Apply(locationId, answer, Source);

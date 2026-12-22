@@ -33,7 +33,7 @@ namespace ClassicMaps.Client
                     if (!string.IsNullOrWhiteSpace(text)) names.Add(text);
                 }
 
-                Plugin.Log.LogInfo($"[CM][QuestGate] {names.Count} accepted quest(s) cannot be finished on classic {map}: {string.Join(", ", names)}");
+                Plugin.Verbose($"[CM][QuestGate] {names.Count} accepted quest(s) cannot be finished on classic {map}: {string.Join(", ", names)}");
                 return names.ToArray();
             }
             catch (Exception e)

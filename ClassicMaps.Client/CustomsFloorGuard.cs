@@ -61,7 +61,7 @@ namespace ClassicMaps.Client
                         }
                     _watched++;
                 }
-            Plugin.Log.LogInfo($"[CM][Customs] floor guard: {_watched} walking collider(s) in {Cells.Count} cell(s)");
+            Plugin.Verbose($"[CM][Customs] floor guard: {_watched} walking collider(s) in {Cells.Count} cell(s)");
         }
 
         // Drops a ray through the collider's point nearest to `near`. A full hit buffer counts as found.

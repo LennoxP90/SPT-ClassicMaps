@@ -17,7 +17,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new TransitScreenPatch().Enable();
-            Plugin.Log.LogInfo("[CM] transit prompt armed");
+            Plugin.Verbose("[CM] transit prompt armed");
         }
 
         internal sealed class TransitScreenPatch : ModulePatch

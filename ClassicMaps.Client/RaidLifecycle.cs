@@ -46,7 +46,7 @@ namespace ClassicMaps.Client
             _unloaded = (Action<Scene>)OnUnloaded;
             SceneManager.add_sceneLoaded(_loaded);
             SceneManager.add_sceneUnloaded(_unloaded);
-            Plugin.Log.LogInfo("[CM] lifecycle armed");
+            Plugin.Verbose("[CM] lifecycle armed");
         }
 
         // The hideout a player opens after picking a map unloads as the raid starts. Counted as the raid's, it forgot the choice

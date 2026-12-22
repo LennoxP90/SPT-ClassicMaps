@@ -77,9 +77,9 @@ namespace ClassicMaps.Client
                 if (scene.path == null || !scene.path.StartsWith(ScenePrefix, StringComparison.Ordinal)) return;
                 PostRaidUnloadRepair.Rearm();
                 LampFirstEnableRepair.Rearm();
-                Plugin.Log.LogInfo($"[CM][InterchangePort] {scene.name} loaded from 4.1: {scene.rootCount} root object(s)");
+                Plugin.Verbose($"[CM][InterchangePort] {scene.name} loaded from 4.1: {scene.rootCount} root object(s)");
             };
-            Plugin.Log.LogInfo($"[CM][InterchangePort] armed: {Directory.GetFiles(Dir, "*.bundle").Length} ported scene bundle(s)");
+            Plugin.Verbose($"[CM][InterchangePort] armed: {Directory.GetFiles(Dir, "*.bundle").Length} ported scene bundle(s)");
         }
 
         internal sealed class BeforePresetLoad : ModulePatch
@@ -103,7 +103,7 @@ namespace ClassicMaps.Client
                         if (Bundles.TryGetValue(name, out var held) && held != null) { key.path = ScenePrefix + name + ".unity"; if (!string.IsNullOrEmpty(key.rcid)) key.rcid = key.path; ported++; }
                         else kept++;
                     }
-                    if (ported + kept > 0) Plugin.Log.LogInfo($"[CM][InterchangePort] preset: {ported} scene(s) from 4.1, {kept} kept as shipped");
+                    if (ported + kept > 0) Plugin.Verbose($"[CM][InterchangePort] preset: {ported} scene(s) from 4.1, {kept} kept as shipped");
                 }
                 catch (Exception e)
                 {
@@ -140,7 +140,7 @@ namespace ClassicMaps.Client
                         return;
                     }
                     var was = Owned.Point(info, Bake);
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] spatial audio: '{was}' -> 4.1's routing table");
+                    Plugin.Verbose($"[CM][InterchangePort] spatial audio: '{was}' -> 4.1's routing table");
                 }
                 catch (Exception e)
                 {
@@ -173,7 +173,7 @@ namespace ClassicMaps.Client
                     var r = AudioBakeCapacities.Raise(info.maxRoutesCount, routes);
                     var p = AudioBakeCapacities.Raise(info.maxRoutePortalsCount, portals);
                     if (r == info.maxRoutesCount && p == info.maxRoutePortalsCount) return;
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] spatial audio capacities {info.maxRoutesCount}/{info.maxRoutePortalsCount} -> {r}/{p}");
+                    Plugin.Verbose($"[CM][InterchangePort] spatial audio capacities {info.maxRoutesCount}/{info.maxRoutePortalsCount} -> {r}/{p}");
                     info.maxRoutesCount = r;
                     info.maxRoutePortalsCount = p;
                 }
@@ -224,7 +224,7 @@ namespace ClassicMaps.Client
                     seasons._summerMaterials = Season(); seasons._autumnMaterials = Season(); seasons._autumnLateMaterials = Season();
                     seasons._winterMaterials = Season(); seasons._springEarlyMaterials = Season(); seasons._springMaterials = Season();
                     __instance.SeasonsMaterials = seasons;
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] terrain '{__instance.name}': 4.1's material '{__instance.templateMaterial.name}' for every season");
+                    Plugin.Verbose($"[CM][InterchangePort] terrain '{__instance.name}': 4.1's material '{__instance.templateMaterial.name}' for every season");
                 }
                 catch (Exception e)
                 {
@@ -258,12 +258,12 @@ namespace ClassicMaps.Client
                     if (!TerrainSeasons.Pristine.TryGetValue(msTerrain.GetInstanceID(), out var template) || template == null) template = msTerrain.templateMaterial;
                     if (live == null || template == null) return;
                     bool liveHas = live.HasProperty("_UVScale"), templateHas = template.HasProperty("_UVScale");
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] terrain '{msTerrain.name}' after {after}: live '{live.name}'#{live.GetInstanceID()} _UVScale={liveHas}"
+                    Plugin.Verbose($"[CM][InterchangePort] terrain '{msTerrain.name}' after {after}: live '{live.name}'#{live.GetInstanceID()} _UVScale={liveHas}"
                                      + $" shader '{live.shader?.name}'#{live.shader?.GetInstanceID()}; template '{template.name}'#{template.GetInstanceID()} _UVScale={templateHas}"
                                      + $" shader '{template.shader?.name}'#{template.shader?.GetInstanceID()}");
                     if (liveHas || !templateHas) return;
                     live.CopyPropertiesFromMaterial(template);
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] terrain '{msTerrain.name}': copied 4.1's properties back, _UVScale now {live.HasProperty("_UVScale")} {(live.HasProperty("_UVScale") ? live.GetVector("_UVScale").ToString() : "")}");
+                    Plugin.Verbose($"[CM][InterchangePort] terrain '{msTerrain.name}': copied 4.1's properties back, _UVScale now {live.HasProperty("_UVScale")} {(live.HasProperty("_UVScale") ? live.GetVector("_UVScale").ToString() : "")}");
                 }
                 catch (Exception e)
                 {
@@ -318,7 +318,7 @@ namespace ClassicMaps.Client
                     driver.StopAllCoroutines();   // the pending Sleep
                     driver.enabled = false;       // OnDisable now; Play's enabled = true then runs OnEnable and spawns the Rigidbody
                     var freed = DestroyBody(driver._rigidSpawner) + "," + DestroyBody(driver._bumperSpawner);
-                    Plugin.Log.LogInfo($"[CM][Car] '{__instance.name}': car departed before its sleep, rearmed (bodies freed on: {freed})");
+                    Plugin.Verbose($"[CM][Car] '{__instance.name}': car departed before its sleep, rearmed (bodies freed on: {freed})");
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM][InterchangePort] car departure repair failed: {e}"); }
             }
@@ -349,7 +349,7 @@ namespace ClassicMaps.Client
                     {
                         if (door == null || !door.gameObject.scene.IsValid() || door.Subscribee == null || door.Subscribee.Pointer != exit.Pointer) continue;
                         door.TryOpen();
-                        Plugin.Log.LogInfo($"[CM][InterchangePort] '{__instance.name}': opened '{door.name}' for the departing car");
+                        Plugin.Verbose($"[CM][InterchangePort] '{__instance.name}': opened '{door.name}' for the departing car");
                     }
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM][InterchangePort] car gate repair failed: {e}"); }
@@ -379,14 +379,14 @@ namespace ClassicMaps.Client
                     // The keep decision is inlined into the cleanup's state machine, so the unload call names the scene instead.
                     var name = scene.name;
                     if (name != null && name.StartsWith("Shopping_Mall", StringComparison.Ordinal))
-                        Plugin.Log.LogInfo($"[CM][InterchangePort] post-raid unload: handle {scene.handle} '{name}' path '{scene.path}'");
+                        Plugin.Verbose($"[CM][InterchangePort] post-raid unload: handle {scene.handle} '{name}' path '{scene.path}'");
                     return true;
                 }
                 __result = null;
                 if (!_logged)
                 {
                     _logged = true;
-                    Plugin.Log.LogInfo($"[CM][InterchangePort] post-raid unload skipped an invalid scene (handle {scene.handle})");
+                    Plugin.Verbose($"[CM][InterchangePort] post-raid unload skipped an invalid scene (handle {scene.handle})");
                 }
                 return false;
             }
@@ -416,7 +416,7 @@ namespace ClassicMaps.Client
                     if (!scene.isLoaded || scene.path == null || !scene.path.StartsWith(ScenePrefix, StringComparison.Ordinal)) return;
                     __instance.Start();
                     if (++_repaired <= 3)
-                        Plugin.Log.LogInfo($"[CM][InterchangePort] lamp '{__instance.name}' started on first enable (frame {Time.frameCount})");
+                        Plugin.Verbose($"[CM][InterchangePort] lamp '{__instance.name}' started on first enable (frame {Time.frameCount})");
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM][InterchangePort] lamp first-enable repair failed: {e}"); }
             }
@@ -466,7 +466,7 @@ namespace ClassicMaps.Client
             int n = 0;
             foreach (var file in Directory.GetFiles(Dir, "*.bundle"))
                 if (Load(Path.GetFileNameWithoutExtension(file))) n++;
-            Plugin.Log.LogInfo($"[CM][InterchangePort] {n} ported scene bundle(s) ready in {watch.ElapsedMilliseconds} ms");
+            Plugin.Verbose($"[CM][InterchangePort] {n} ported scene bundle(s) ready in {watch.ElapsedMilliseconds} ms");
             return true;
         }
 
@@ -475,11 +475,11 @@ namespace ClassicMaps.Client
             if (Bundles.TryGetValue(scene, out var held) && held != null) return true;
             var file = Path.Combine(Dir, scene.ToLowerInvariant() + ".bundle");
             if (!File.Exists(file)) return false;
-            Plugin.Log.LogInfo($"[CM][InterchangePort] loading {Path.GetFileName(file)} ({new FileInfo(file).Length / 1048576} MB)");
+            Plugin.Verbose($"[CM][InterchangePort] loading {Path.GetFileName(file)} ({new FileInfo(file).Length / 1048576} MB)");
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var bundle = ClientBundles.Load(file);
             if (bundle == null) { Plugin.Log.LogError($"[CM][InterchangePort] {file} did not load"); return false; }
-            Plugin.Log.LogInfo($"[CM][InterchangePort] {scene} loaded in {watch.ElapsedMilliseconds} ms: {bundle.name}");
+            Plugin.Verbose($"[CM][InterchangePort] {scene} loaded in {watch.ElapsedMilliseconds} ms: {bundle.name}");
             Bundles[scene] = bundle;
             return true;
         }

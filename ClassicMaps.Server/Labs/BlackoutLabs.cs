@@ -31,7 +31,7 @@ public class BlackoutLabs(LocationTable locationTable, LocaleTable localeTable, 
         var enabled = File.Exists(configPath) && jsonUtil.Deserialize<ServerConfig>(File.ReadAllText(configPath))?.BlackoutLabs == true;
         if (!enabled)
         {
-            logger.Info("[CM] Blackout Labs: left as SPT ships it (hidden, level 100); set blackoutLabs to true in config.json to list it");
+            logger.Debug("[CM] Blackout Labs: left as SPT ships it (hidden, level 100); set blackoutLabs to true in config.json to list it");
             return Task.CompletedTask;
         }
 
@@ -51,12 +51,12 @@ public class BlackoutLabs(LocationTable locationTable, LocaleTable localeTable, 
         {
             var labs = locationTable.GetLocation(id)?.Base;
             if (labs is not null && Detach(labs))
-                logger.Info($"[CM] Blackout Labs: '{id}' no longer names '{LocationId}' as its high-level form, so the client lists it as a tile");
+                logger.Debug($"[CM] Blackout Labs: '{id}' no longer names '{LocationId}' as its high-level form, so the client lists it as a tile");
         }
 
         foreach (var lazy in localeTable.Global.Values)
             lazy.AddTransformer(locale => Rename(locale));
-        logger.Info($"[CM] Blackout Labs: '{LocationId}' is listed on the map screen (was secret={wasSecret}, minimum level {wasLevel}, now any level)");
+        logger.Debug($"[CM] Blackout Labs: '{LocationId}' is listed on the map screen (was secret={wasSecret}, minimum level {wasLevel}, now any level)");
         return Task.CompletedTask;
     }
 

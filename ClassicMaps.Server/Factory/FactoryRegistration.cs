@@ -33,7 +33,7 @@ public class FactoryRegistration(
                                          alsoAs: [MapVariant.Halloween], shape: Corpses))
                 _registered.Add(locationId);
 
-        logger.Info($"[CM] Factory: {_registered.Count} of {FactoryScenes.ServerNames.Count} location(s) registered, loot mode '{lootMode}'");
+        logger.Debug($"[CM] Factory: {_registered.Count} of {FactoryScenes.ServerNames.Count} location(s) registered, loot mode '{lootMode}'");
         return Task.CompletedTask;
     }
 
@@ -42,7 +42,7 @@ public class FactoryRegistration(
     {
         var path = SysPath.Combine(ClassicLocation.ModRoot, "db", "factory", "halloween", "corpses.json");
         if (!File.Exists(path)) { logger.Warning($"[CM] {path} is missing; Halloween's corpses carry no loot"); return; }
-        logger.Info($"[CM] Halloween: {HalloweenCorpses.Apply(built, shipped, path, jsonUtil)} corpse container(s) added");
+        logger.Debug($"[CM] Halloween: {HalloweenCorpses.Apply(built, shipped, path, jsonUtil)} corpse container(s) added");
     }
 
     public bool HasClassic(string locationId) => _registered.Contains(locationId);

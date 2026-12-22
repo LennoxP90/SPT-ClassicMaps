@@ -18,11 +18,11 @@ namespace ClassicMaps.Client
             // Off means not detoured at all, so its effect on every map's patrol setup can be isolated.
             if (!Plugin.RepairLootClusters.Value)
             {
-                Plugin.Log.LogInfo("[CM][LootClusters] off: AIPatrolsData.Restore is not patched (takes effect at game start)");
+                Plugin.Verbose("[CM][LootClusters] off: AIPatrolsData.Restore is not patched (takes effect at game start)");
                 return;
             }
             new AfterRestore().Enable();
-            Plugin.Log.LogInfo("[CM][LootClusters] armed");
+            Plugin.Verbose("[CM][LootClusters] armed");
         }
 
         internal sealed class AfterRestore : ModulePatch
@@ -88,7 +88,7 @@ namespace ClassicMaps.Client
         static void Repair(AIPatrolsData data)
         {
             var clusters = data.LootPointClusters;
-            if (clusters == null || clusters.Count == 0) { Plugin.Log.LogInfo("[CM][LootClusters] no clusters on this tile"); return; }
+            if (clusters == null || clusters.Count == 0) { Plugin.Verbose("[CM][LootClusters] no clusters on this tile"); return; }
 
             var points = new Dictionary<int, AILootPoint>();
             Index(points, data.SimpleLootPoints);
@@ -131,7 +131,7 @@ namespace ClassicMaps.Client
                 repaired++;
             }
 
-            Plugin.Log.LogInfo($"[CM][LootClusters] {repaired}/{clusters.Count} cluster(s) set to group {string.Join(",", groupsSeen)}; "
+            Plugin.Verbose($"[CM][LootClusters] {repaired}/{clusters.Count} cluster(s) set to group {string.Join(",", groupsSeen)}; "
                              + $"{zoned} grouped but zoneless linked to their nearest zone, {alreadyGood} already good, {unresolved} unresolved");
         }
     }

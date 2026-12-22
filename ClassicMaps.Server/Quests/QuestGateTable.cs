@@ -59,7 +59,7 @@ public class QuestGateTable(
 
         if (Mode == QuestGateMode.Off)
         {
-            logger.Info("[CM] quest gate off");
+            logger.Debug("[CM] quest gate off");
             return Task.CompletedTask;
         }
 
@@ -110,7 +110,7 @@ public class QuestGateTable(
             logger.Warning($"[CM] {map} quest gate: {stale.Count} quest(s) no longer in the database, ignored: "
                            + string.Join(", ", stale));
 
-        logger.Info($"[CM] {map} quest gate '{Mode}', {kept.Count} quest(s) over {document.Zones.Count} zone(s) "
+        logger.Debug($"[CM] {map} quest gate '{Mode}', {kept.Count} quest(s) over {document.Zones.Count} zone(s) "
                     + "only the shipped map carries");
     }
 

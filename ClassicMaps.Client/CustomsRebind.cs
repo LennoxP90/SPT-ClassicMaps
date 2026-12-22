@@ -50,7 +50,7 @@ namespace ClassicMaps.Client
             int relayered = 0;
             foreach (var r in renderers)
                 if (r.gameObject.layer == ClassicRoadLayer) { r.gameObject.layer = 0; relayered++; }
-            if (Plugin.Headless) { Plugin.Log.LogInfo($"[CM][Customs] {scene.name}: headless, {relayered} road renderer(s) moved off CullingMask; shaders, grass and terrain material left alone"); return; }
+            if (Plugin.Headless) { Plugin.Verbose($"[CM][Customs] {scene.name}: headless, {relayered} road renderer(s) moved off CullingMask; shaders, grass and terrain material left alone"); return; }
 
             var treeRenderers = terrains.Where(t => t.terrainData != null)
                 .SelectMany(t => t.terrainData.treePrototypes).Where(p => p != null && p.prefab != null)
@@ -79,7 +79,7 @@ namespace ClassicMaps.Client
             foreach (var r in treeRenderers)
                 foreach (var m in r.sharedMaterials) rebound += Rebind(m, missing);
 
-            Plugin.Log.LogInfo($"[CM][Customs] {scene.name}: {rebound} material(s) rebound, {relayered} road renderer(s) moved off CullingMask, " +
+            Plugin.Verbose($"[CM][Customs] {scene.name}: {rebound} material(s) rebound, {relayered} road renderer(s) moved off CullingMask, " +
                                $"{terrains.Length} terrain(s) on {(terrainShader != null ? terrainShader.name : "the built-in shader")}");
             if (missing.Count > 0) Plugin.Log.LogWarning($"[CM][Customs] {scene.name}: no game shader for {string.Join(", ", missing)}");
         }

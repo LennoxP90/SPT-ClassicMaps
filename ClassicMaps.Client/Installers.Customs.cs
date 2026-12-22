@@ -5,7 +5,7 @@ namespace ClassicMaps.Client
         static partial void Customs()
         {
             // The classic map exists only as its scene bundle; without it Customs stays the shipped map, unmanaged.
-            if (!CustomsPort.Available) { Plugin.Log.LogInfo("[CM][Customs] no map bundle in plugin-data/customs/map; Customs is not offered"); return; }
+            if (!CustomsPort.Available) { Plugin.Verbose("[CM][Customs] no map bundle in plugin-data/customs/map; Customs is not offered"); return; }
             Plugin.Safe(nameof(CustomsPort), CustomsPort.Install);
             Plugin.Safe(nameof(CustomsScene), CustomsScene.Install);
             Plugin.Safe(nameof(CustomsBosses), CustomsBosses.Install);

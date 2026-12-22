@@ -53,7 +53,7 @@ namespace ClassicMaps.Client
                 Waiting.Add(new Pending { Manager = manager, Deadline = Time.realtimeSinceStartup + 300f });
                 if (!_ticking) { Plugin.OnUpdate(Tick); _ticking = true; }
                 var first = prototypes[0];
-                Plugin.Log.LogInfo($"[CM][Customs] grass: {terrain.name} on GPUInstancer, {prototypes.Count} prototype(s), {settings.maxDetailDistance:0} m, density {first.detailDensity:0.##}, resolution {first.detailResolution}, detail object density {terrain.detailObjectDensity:0.##}, tint {settings.wavingGrassTint}");
+                Plugin.Verbose($"[CM][Customs] grass: {terrain.name} on GPUInstancer, {prototypes.Count} prototype(s), {settings.maxDetailDistance:0} m, density {first.detailDensity:0.##}, resolution {first.detailResolution}, detail object density {terrain.detailObjectDensity:0.##}, tint {settings.wavingGrassTint}");
                 return true;
             }
             catch (Exception e)
@@ -79,7 +79,7 @@ namespace ClassicMaps.Client
                 rt.height = h;
                 rt.Create();
             }
-            Plugin.Log.LogInfo($"[CM][Customs] grass: motion vectors {before} -> {Size(GPUInstancerManager.motionVectorsRt)} (camera {(target != null ? "target" : "pixels")} {w}x{h})");
+            Plugin.Verbose($"[CM][Customs] grass: motion vectors {before} -> {Size(GPUInstancerManager.motionVectorsRt)} (camera {(target != null ? "target" : "pixels")} {w}x{h})");
         }
 
         static Texture2D Load(string path)
@@ -142,7 +142,7 @@ namespace ClassicMaps.Client
                     if (Camera.main == null) continue;
                     w.Manager.gameObject.SetActive(true);
                     w.FramesSinceStart = 0;
-                    Plugin.Log.LogInfo($"[CM][Customs] grass: {w.Manager.terrain.name} drawing for {Camera.main.name}");
+                    Plugin.Verbose($"[CM][Customs] grass: {w.Manager.terrain.name} drawing for {Camera.main.name}");
                     continue;
                 }
                 if (++w.FramesSinceStart < 8) continue;
@@ -182,7 +182,7 @@ namespace ClassicMaps.Client
                     }
                 }
             }
-            Plugin.Log.LogInfo($"[CM][Customs] grass: {manager.terrain.name} normal map {texture.width}px bound to {bound} renderer(s)");
+            Plugin.Verbose($"[CM][Customs] grass: {manager.terrain.name} normal map {texture.width}px bound to {bound} renderer(s)");
         }
 
         // Stand-ins when the game does not ship GPUInstancer's default noise: tiling Perlin greys, or a flat normal.

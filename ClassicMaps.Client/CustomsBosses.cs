@@ -65,7 +65,7 @@ namespace ClassicMaps.Client
                     var hour = world.GameDateTime.Calculate().Hour;
                     if (!CustomsBossZones.IsNight(hour))
                     {
-                        Plugin.Log.LogInfo($"[CM][Customs] {boss.BossName} stays out: it is {hour}:00 and cultists come at night");
+                        Plugin.Verbose($"[CM][Customs] {boss.BossName} stays out: it is {hour}:00 and cultists come at night");
                         result = new ZoneList();
                         return false;
                     }
@@ -75,7 +75,7 @@ namespace ClassicMaps.Client
                 if (string.IsNullOrEmpty(born) || born.Length <= 1) return true;
                 if (ClaimsWorld != world.Pointer) { Claims.Clear(); ClaimsWorld = world.Pointer; }
                 var players = PlayerPositions(world);
-                Plugin.Log.LogInfo($"[CM][Customs] boss {boss.BossName} drew {born} of ({boss.BossZone}); {players.Count} player(s) to keep clear of");
+                Plugin.Verbose($"[CM][Customs] boss {boss.BossName} drew {born} of ({boss.BossZone}); {players.Count} player(s) to keep clear of");
 
                 var zones = allZones == null ? new List<BotZone>() : allZones.Where(z => z != null).ToList();
                 string taker = null;
@@ -93,13 +93,13 @@ namespace ClassicMaps.Client
                 var picked = CustomsBossZones.AwayFromPlayers(born, boss.BossZone ?? "", Taken, UnityEngine.Random.Range(0, 1000));
                 if (picked == null)
                 {
-                    Plugin.Log.LogInfo($"[CM][Customs] {boss.BossName} stays out: a player or another boss is in every zone it has ({boss.BossZone})");
+                    Plugin.Verbose($"[CM][Customs] {boss.BossName} stays out: a player or another boss is in every zone it has ({boss.BossZone})");
                     result = new ZoneList();
                     return false;
                 }
                 Claims[picked] = boss.Pointer;
                 if (picked == born) return true;
-                Plugin.Log.LogInfo($"[CM][Customs] {boss.BossName} moved from {born} to {picked}: {taker ?? "a player"} is in {born}");
+                Plugin.Verbose($"[CM][Customs] {boss.BossName} moved from {born} to {picked}: {taker ?? "a player"} is in {born}");
                 boss.BornZone = picked;
                 return true;
             }

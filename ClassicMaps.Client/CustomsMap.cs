@@ -39,7 +39,7 @@ namespace ClassicMaps.Client
                 return;
             }
             Variant = wanted;
-            Plugin.Log.LogInfo($"[CM][Customs] map set to {VariantDisplay.For(Map, wanted)}");
+            Plugin.Verbose($"[CM][Customs] map set to {VariantDisplay.For(Map, wanted)}");
         }
     }
 }

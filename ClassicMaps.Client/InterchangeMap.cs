@@ -59,7 +59,7 @@ namespace ClassicMaps.Client
             if (MapVariant.IsClassic(wanted) && !InterchangePort.UsePortedScenes)
                 MapRebuild.PreloadOwn("structures/interchange_props41.bundle", "structures/interchange_props41b.bundle");
             Variant = wanted;
-            Plugin.Log.LogInfo($"[CM][Interchange] geometry set to {VariantDisplay.For(Map, wanted)}");
+            Plugin.Verbose($"[CM][Interchange] geometry set to {VariantDisplay.For(Map, wanted)}");
         }
     }
 }

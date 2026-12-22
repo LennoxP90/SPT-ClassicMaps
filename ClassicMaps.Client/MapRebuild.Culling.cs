@@ -38,7 +38,7 @@ namespace ClassicMaps.Client
             {
                 _cullingKept = !_cullingKept;
                 if (_cullingKept) RestoreCulling();
-                Plugin.Log.LogInfo($"[CM][{_key}] Perfect Culling {(_cullingKept ? "back on (5.0 bake)" : "standing down")}");
+                Plugin.Verbose($"[CM][{_key}] Perfect Culling {(_cullingKept ? "back on (5.0 bake)" : "standing down")}");
             }
             if (!_cullingDown && !_cullingKept) StandDownCulling();
         }
@@ -64,7 +64,7 @@ namespace ClassicMaps.Client
             }
             _cullingDown = true;
             Reghost();
-            Plugin.Log.LogInfo($"[CM][{_key}] Perfect Culling stood down: {_culledGroups.Count} group(s), {_forcedOn.Count} bake group(s) switched back on");
+            Plugin.Verbose($"[CM][{_key}] Perfect Culling stood down: {_culledGroups.Count} group(s), {_forcedOn.Count} bake group(s) switched back on");
         }
 
         void RestoreCulling()

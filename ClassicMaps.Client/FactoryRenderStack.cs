@@ -47,7 +47,7 @@ namespace ClassicMaps.Client
                     if (Keep(root.name)) { kept.Add(root.name); continue; }
                     if (root.activeSelf) { root.SetActive(false); off.Add(root.name); }
                 }
-                Plugin.Log.LogInfo($"[CM][RenderStack] {scene.name}: kept {string.Join(", ", kept)}; switched off {off.Count} root(s): {string.Join(", ", off)}");
+                Plugin.Verbose($"[CM][RenderStack] {scene.name}: kept {string.Join(", ", kept)}; switched off {off.Count} root(s): {string.Join(", ", off)}");
             }
             catch (Exception e) { Plugin.Log.LogError($"[CM][RenderStack] {scene.name}: {e}"); }
         }
@@ -74,7 +74,7 @@ namespace ClassicMaps.Client
             static bool Prefix(LocationScene __instance)
             {
                 if (__instance == null || !Hosting(__instance.gameObject.scene)) return true;
-                Plugin.Log.LogInfo($"[CM][RenderStack] {__instance.gameObject.scene.name}: its LocationScene does not register on classic");
+                Plugin.Verbose($"[CM][RenderStack] {__instance.gameObject.scene.name}: its LocationScene does not register on classic");
                 return false;
             }
         }

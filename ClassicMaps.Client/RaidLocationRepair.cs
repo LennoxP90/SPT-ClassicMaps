@@ -18,7 +18,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new CreatePatch().Enable();
-            Plugin.Log.LogInfo("[CM][Raid] armed");
+            Plugin.Verbose("[CM][Raid] armed");
         }
 
         internal sealed class CreatePatch : ModulePatch
@@ -38,7 +38,7 @@ namespace ClassicMaps.Client
                     if (managed && variant == null) variant = VariantSync.Ask(id, out _);
                     if (!RaidLocationPolicy.UsePayload(managed, variant, payload?.Id, id)) return;
 
-                    Plugin.Log.LogInfo($"[CM][Raid] {id}: built from the raid-start payload ({Count(payload.BossLocationSpawn)} boss entries, "
+                    Plugin.Verbose($"[CM][Raid] {id}: built from the raid-start payload ({Count(payload.BossLocationSpawn)} boss entries, "
                         + $"{Count(payload.SpawnPointParams)} spawn points) instead of the login copy ({Count(location.BossLocationSpawn)}, {Count(location.SpawnPointParams)})");
                     location = payload;
                 }

@@ -29,7 +29,7 @@ public class LabsRegistration(
     {
         var lootMode = ClassicLocation.ReadLootMode(jsonUtil, logger);
         var ok = ClassicLocation.Register(locationTable, registry, jsonUtil, logger, LocationId, SysPath.Combine("labs", LocationId), lootMode, wholeBossTable: true);
-        logger.Info($"[CM] Labs: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
+        logger.Debug($"[CM] Labs: {(ok ? "registered" : "NOT registered")}, loot mode '{lootMode}'");
         return Task.CompletedTask;
     }
 }

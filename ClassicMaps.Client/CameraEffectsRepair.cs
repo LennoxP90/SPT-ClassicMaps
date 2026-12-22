@@ -15,7 +15,7 @@ namespace ClassicMaps.Client
         {
             new EffectsInit().Enable();
             new EffectsInitDone().Enable();
-            Plugin.Log.LogInfo("[CM][Camera] armed");
+            Plugin.Verbose("[CM][Camera] armed");
         }
 
         // An older scene set's Cam2: classic Factory's, or ported 4.1 Interchange's (Shopping_Mall_Scripts). Every repair

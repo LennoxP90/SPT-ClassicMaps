@@ -43,7 +43,7 @@ namespace ClassicMaps.Client
             var path = ClientMaps.DataPath(own.Substring(0, slash), own.Substring(slash + 1));
             var bundle = ClientBundles.Load(path);
             if (bundle == null) { Plugin.Log.LogError($"[CM] {own}: did not load from {path}"); OwnFailed.Add(own); return null; }
-            Plugin.Log.LogInfo($"[CM] {own}: loaded from {path} as '{bundle.name}'");
+            Plugin.Verbose($"[CM] {own}: loaded from {path} as '{bundle.name}'");
             bundle.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             OwnBundles[own] = bundle;
             CacheAll(own, bundle);
@@ -62,7 +62,7 @@ namespace ClassicMaps.Client
                 n++;
             }
             if (n == 0) Plugin.Log.LogError($"[CM] {own}: no prefab could be read");
-            else Plugin.Log.LogInfo($"[CM] {own}: {n} prefab(s) read once, kept for the session");
+            else Plugin.Verbose($"[CM] {own}: {n} prefab(s) read once, kept for the session");
         }
 
         static GameObject OwnAsset(string own, string prefab)

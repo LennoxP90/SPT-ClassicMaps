@@ -89,7 +89,7 @@ namespace ClassicMaps.Client
             }
             int listed = rebuilt.Count > 0 ? RegisterZones(scene, rebuilt) : 0;
             if (built + missing > 0)
-                Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: rebuilt {built} bot zone(s), {missing} not placed; LocationScene now lists {listed} bot zone(s)");
+                Plugin.Verbose($"[CM][{_key}] {scene.name}: rebuilt {built} bot zone(s), {missing} not placed; LocationScene now lists {listed} bot zone(s)");
         }
 
         int Nearest(AICorePointHolder holder, Vector3 at)

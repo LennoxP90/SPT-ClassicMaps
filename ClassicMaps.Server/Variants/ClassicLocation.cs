@@ -50,7 +50,7 @@ public static class ClassicLocation
                 variants.Add((word, built));
             }
             registry.Register(locationId, shipped, variants.ToArray());
-            logger.Info($"[CM] {locationId} classic dataset built: {counts}");
+            logger.Debug($"[CM] {locationId} classic dataset built: {counts}");
             return true;
         }
         catch (Exception e)

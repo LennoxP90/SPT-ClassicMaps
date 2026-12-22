@@ -14,7 +14,7 @@ namespace ClassicMaps.Client
         {
             // Through RaidLifecycle's subscription, never a native one of its own: see RaidLifecycle.SceneLoaded.
             RaidLifecycle.SceneUnloaded += OnUnloaded;
-            Plugin.Log.LogInfo("[CM][Lifecycle] armed");
+            Plugin.Verbose("[CM][Lifecycle] armed");
         }
 
         static void OnUnloaded(Scene scene)

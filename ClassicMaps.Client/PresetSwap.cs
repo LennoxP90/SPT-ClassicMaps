@@ -40,7 +40,7 @@ namespace ClassicMaps.Client
             }
 
             SetVariant(wanted);
-            Plugin.Log.LogInfo($"[CM][PresetSwap] scenes set to {VariantDisplay.For(FactoryMap.Map, wanted)}");
+            Plugin.Verbose($"[CM][PresetSwap] scenes set to {VariantDisplay.For(FactoryMap.Map, wanted)}");
         }
 
         // No Factory location known yet means both ids have to hold.
@@ -67,7 +67,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new BeforePresetLoad().Enable();
-            Plugin.Log.LogInfo("[CM][PresetSwap] armed");
+            Plugin.Verbose("[CM][PresetSwap] armed");
         }
 
         /// <summary>Answered from the engine, so anything downstream agrees with what is loaded.</summary>
@@ -159,7 +159,7 @@ namespace ClassicMaps.Client
                 SetPath(snapshot.Entries[keptAt], snapshot.Paths[keptAt], snapshot.Rcids[keptAt]);
                 keys.Add(snapshot.Entries[keptAt]);
             }
-            Plugin.Log.LogInfo($"[CM][PresetSwap] {kind} preset now loads {keys.Count} scene(s): {want.Count} classic"
+            Plugin.Verbose($"[CM][PresetSwap] {kind} preset now loads {keys.Count} scene(s): {want.Count} classic"
                              + (keptAt >= 0 ? $", and keeps {kept.Substring(kept.LastIndexOf('/') + 1)}" : kept != null ? $"; {kept} was not in the preset" : ""));
         }
 

@@ -21,7 +21,7 @@ namespace ClassicMaps.Client
             new AfterEffectsInit().Enable();
             new RenderStackCamera().Enable();
             new FlareManagerCtor().Enable();
-            Plugin.Log.LogInfo("[CM][CameraReport] armed");
+            Plugin.Verbose("[CM][CameraReport] armed");
         }
 
         internal static void Forget() => _reported = false;
@@ -48,8 +48,8 @@ namespace ClassicMaps.Client
         static void Report(string label, GameObject host)
         {
             var names = Names(host);
-            Plugin.Log.LogInfo($"[CM][CameraReport] {label} '{(host == null ? "none" : host.name)}': {names.Count} component(s)");
-            Plugin.Log.LogInfo($"[CM][CameraReport]   {string.Join(", ", names)}");
+            Plugin.Verbose($"[CM][CameraReport] {label} '{(host == null ? "none" : host.name)}': {names.Count} component(s)");
+            Plugin.Verbose($"[CM][CameraReport]   {string.Join(", ", names)}");
         }
 
         // EFT 1.3.5 sets the raid camera up through RenderStack's CameraManagerRs; on classic Factory its FlareManager
@@ -65,7 +65,7 @@ namespace ClassicMaps.Client
                 try
                 {
                     if (!OnFactory()) return;
-                    Plugin.Log.LogInfo($"[CM][CameraReport] {(PresetSwap.ClassicLoaded() ? "CLASSIC" : "vanilla")} RenderStack camera, scene '{(camera == null ? "-" : camera.gameObject.scene.name)}'");
+                    Plugin.Verbose($"[CM][CameraReport] {(PresetSwap.ClassicLoaded() ? "CLASSIC" : "vanilla")} RenderStack camera, scene '{(camera == null ? "-" : camera.gameObject.scene.name)}'");
                     Report("RS camera", camera == null ? null : camera.gameObject);
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM][CameraReport] RS camera report failed: {e}"); }
@@ -97,11 +97,11 @@ namespace ClassicMaps.Client
                     if (__instance == null || !OnFactory()) return;
                     _reported = true;
 
-                    Plugin.Log.LogInfo($"[CM][CameraReport] {(PresetSwap.ClassicLoaded() ? "CLASSIC" : "vanilla")} tile");
+                    Plugin.Verbose($"[CM][CameraReport] {(PresetSwap.ClassicLoaded() ? "CLASSIC" : "vanilla")} tile");
                     Report("camera object", __instance.gameObject);
                     Report("effects prefab", __instance._effectsPrefab);
 
-                    Plugin.Log.LogInfo($"[CM][CameraReport] streaming active={QualitySettings.streamingMipmapsActive} "
+                    Plugin.Verbose($"[CM][CameraReport] streaming active={QualitySettings.streamingMipmapsActive} "
                                      + $"budget={QualitySettings.streamingMipmapsMemoryBudget:0} MB "
                                      + $"maxLevelReduction={QualitySettings.streamingMipmapsMaxLevelReduction}");
                 }

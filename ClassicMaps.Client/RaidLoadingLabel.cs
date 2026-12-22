@@ -15,7 +15,7 @@ namespace ClassicMaps.Client
         internal static void Install()
         {
             new LoadingLabelPatch().Enable();
-            Plugin.Log.LogInfo("[CM] loading label armed");
+            Plugin.Verbose("[CM] loading label armed");
         }
 
         // 5.0 has only Show(controller); the 4.1 Show(session, settings, matchmaker) is gone.

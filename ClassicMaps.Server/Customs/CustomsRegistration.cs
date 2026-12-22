@@ -41,7 +41,7 @@ public class CustomsRegistration(
             bosses.Bind(classic.Base, openZones, SysPath.Combine(ClassicLocation.ModRoot, "config", "customs-bosses.json"));
             summary += "; bosses: " + bosses.Apply();
             registry.Register(LocationId, shipped, classic);
-            logger.Info($"[CM] {LocationId} classic dataset built: {summary}");
+            logger.Debug($"[CM] {LocationId} classic dataset built: {summary}");
         }
         catch (Exception e)
         {

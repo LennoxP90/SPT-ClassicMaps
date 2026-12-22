@@ -53,7 +53,7 @@ namespace ClassicMaps.Client
                 {
                     Points.RemoveAll(p => p.point == null || p.point == __instance);
                     Points.Add((__instance, __instance.Entered.Count));
-                    Plugin.Log.LogInfo($"[CM][Exfil] '{__instance.Settings?.Name}' on {__instance.gameObject.scene.name}/{__instance.gameObject.name} "
+                    Plugin.Verbose($"[CM][Exfil] '{__instance.Settings?.Name}' on {__instance.gameObject.scene.name}/{__instance.gameObject.name} "
                         + $"at {F(__instance.transform.position)}, trigger {Bounds(__instance)}, status {__instance.Status}");
                 }
                 catch (Exception e) { Plugin.Log.LogError($"[CM][Exfil] probe threw: {e}"); }

@@ -74,7 +74,7 @@ public class VariantRaidHooks(
 
                 registry.Install(locationId, variant);
                 choiceStore.Serving(locationId, variant);
-                logger.Info($"[CM] raid on '{locationId}': {MapVariant.Normalise(variant).ToUpperInvariant()}; the table serves {registry.Installed(locationId)}");
+                logger.Debug($"[CM] raid on '{locationId}': {MapVariant.Normalise(variant).ToUpperInvariant()}; the table serves {registry.Installed(locationId)}");
             }
             catch (Exception e)
             {

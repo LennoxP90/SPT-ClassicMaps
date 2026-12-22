@@ -62,7 +62,7 @@ namespace ClassicMaps.Client
             int keyed = 0;
             foreach (var door in _data.Doors)
                 if (door.Scene == scene.name && !string.IsNullOrEmpty(door.KeyId) && SetDoor(scene, door)) keyed++;
-            if (keyed > 0) Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: keyed {keyed} door(s) on a variant that keeps the scene");
+            if (keyed > 0) Plugin.Verbose($"[CM][{_key}] {scene.name}: keyed {keyed} door(s) on a variant that keeps the scene");
         }
 
         bool Classic => string.Equals(RaidChoice.SessionLocationId, _locationId, StringComparison.Ordinal)
@@ -81,7 +81,7 @@ namespace ClassicMaps.Client
             // Through RaidLifecycle's subscription, never a native one of its own: see RaidLifecycle.SceneLoaded.
             RaidLifecycle.SceneLoaded += map.OnLoaded;
             if (!_tickRegistered && !Plugin.Headless) { Plugin.OnUpdate(Tick); _tickRegistered = true; }
-            Plugin.Log.LogInfo($"[CM][{key}] armed: {map._data.Hide.Count} hide root(s), {map._data.Restore.Count} prop(s) to restore, {map._data.Blockers.Count} blocker(s), {map._data.Mines.Count} mine(s)");
+            Plugin.Verbose($"[CM][{key}] armed: {map._data.Hide.Count} hide root(s), {map._data.Restore.Count} prop(s) to restore, {map._data.Blockers.Count} blocker(s), {map._data.Mines.Count} mine(s)");
         }
 
         void OnLoaded(Scene scene)
@@ -102,7 +102,7 @@ namespace ClassicMaps.Client
             catch (Exception e) { Plugin.Log.LogError($"[CM][{_key}] {scene.name}: rebuilding bot zones threw: {e}"); }
             try { ApplyGunLinks(scene); }
             catch (Exception e) { Plugin.Log.LogError($"[CM][{_key}] {scene.name}: adding gun links threw: {e}"); }
-            Plugin.Log.LogInfo($"[CM][{_key}] {scene.name}: applied in {clock.ElapsedMilliseconds} ms{(_notFound > 5 ? $", {_notFound} entries not found" : "")}");
+            Plugin.Verbose($"[CM][{_key}] {scene.name}: applied in {clock.ElapsedMilliseconds} ms{(_notFound > 5 ? $", {_notFound} entries not found" : "")}");
         }
 
         /// <summary>
@@ -150,7 +150,7 @@ namespace ClassicMaps.Client
         {
             _reverted = false;
             for (int i = 0; i < SceneManager.sceneCount; i++) Apply(SceneManager.GetSceneAt(i));
-            Plugin.Log.LogInfo($"[CM][{_key}] toggle: classic applied");
+            Plugin.Verbose($"[CM][{_key}] toggle: classic applied");
         }
 
         // Clones and the blocker are only switched off, never destroyed: a clone copies its source's
@@ -193,7 +193,7 @@ namespace ClassicMaps.Client
                 foreach (var (door, shipped) in Keys) if (door != null) door.KeyId = shipped;
                 Keys.Clear();
             }
-            Plugin.Log.LogInfo($"[CM][{_key}] toggle: shipped map restored");
+            Plugin.Verbose($"[CM][{_key}] toggle: shipped map restored");
         }
 
         void Apply(Scene scene)
@@ -316,7 +316,7 @@ namespace ClassicMaps.Client
                 ApplyTerrain(scene);
 
                 if (hidden + missing + built + restored + opened + ghosted > 0)
-                    Plugin.Log.LogInfo($"[CM][{_key}] {name}: hid {hidden}, ghosted {ghosted}, restored {restored}, set {opened} door(s), {missing} not found, built {built} blocker(s), placed {placed} structure(s)");
+                    Plugin.Verbose($"[CM][{_key}] {name}: hid {hidden}, ghosted {ghosted}, restored {restored}, set {opened} door(s), {missing} not found, built {built} blocker(s), placed {placed} structure(s)");
             }
             catch (Exception e)
             {
@@ -401,14 +401,14 @@ namespace ClassicMaps.Client
             {
                 Keys.Add((door, door.KeyId));
                 door.KeyId = d.KeyId;
-                Plugin.Log.LogInfo($"[CM][{_key}] door {go.name} now takes key {d.KeyId}");
+                Plugin.Verbose($"[CM][{_key}] door {go.name} now takes key {d.KeyId}");
             }
             if (door._doorState == state) return true;
             Doors.Add((door, door._doorState));
             door._doorState = state;
             go.SetActive(false);
             go.SetActive(true);
-            Plugin.Log.LogInfo($"[CM][{_key}] door {go.name} set {state}, now {door.DoorState}");
+            Plugin.Verbose($"[CM][{_key}] door {go.name} set {state}, now {door.DoorState}");
             return true;
         }
 
@@ -489,19 +489,23 @@ namespace ClassicMaps.Client
         {
             var wall = Resolve(scene, b.Material.Renderer)?.GetComponent<MeshRenderer>();
             var material = wall == null ? null : Find(wall.sharedMaterials, b.Material.Name);
-            if (material == null) { Plugin.Log.LogError($"[CM][{_key}] {b.Name}: no material '{b.Material.Name}'; not built"); return null; }
+            // A headless has no wall materials, but its bots still need the wall: only the picture is left out.
+            if (material == null) Plugin.Verbose($"[CM][{_key}] {b.Name}: no material '{b.Material.Name}'; built without a picture");
 
             var size = V(b.Size);
             var root = new GameObject(b.Name);
             SceneManager.MoveGameObjectToScene(root, scene);
             root.transform.SetPositionAndRotation(V(b.Center), Quaternion.LookRotation(V(b.Forward), V(b.Up)));
 
-            var visual = new GameObject("visual");
-            visual.transform.SetParent(root.transform, false);
-            visual.AddComponent<MeshFilter>().sharedMesh = FaceMesh(size, b.Uv);
-            var renderer = visual.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+            if (material != null)
+            {
+                var visual = new GameObject("visual");
+                visual.transform.SetParent(root.transform, false);
+                visual.AddComponent<MeshFilter>().sharedMesh = FaceMesh(size, b.Uv);
+                var renderer = visual.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+            }
 
             var box = BoxMesh(size);
             foreach (var source in b.Colliders)
@@ -527,7 +531,7 @@ namespace ClassicMaps.Client
                 obstacle.carving = true;
             }
 
-            Plugin.Log.LogInfo($"[CM][{_key}] built {b.Name} at {root.transform.position}, {size}");
+            Plugin.Verbose($"[CM][{_key}] built {b.Name} at {root.transform.position}, {size}");
             return root;
         }
 

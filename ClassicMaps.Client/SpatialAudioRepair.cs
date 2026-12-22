@@ -59,7 +59,7 @@ namespace ClassicMaps.Client
             new PortalDataGuard().Enable();
             new DoorOcclusionGuard().Enable();
             new BakeRedirect().Enable();
-            Plugin.Log.LogInfo("[CM][SpatialAudio] armed");
+            Plugin.Verbose("[CM][SpatialAudio] armed");
         }
 
         /// <summary>
@@ -101,7 +101,7 @@ namespace ClassicMaps.Client
             foreach (var room in _rooms)
                 if (HasVolume(BoundsOf(room))) usable++;
 
-            Plugin.Log.LogInfo($"[CM][SpatialAudio] {_rooms.Count} room(s) loaded, {usable} with a usable volume");
+            Plugin.Verbose($"[CM][SpatialAudio] {_rooms.Count} room(s) loaded, {usable} with a usable volume");
             if (usable == 0 && _rooms.Count > 0)
             {
                 var sample = _rooms[0];
@@ -135,7 +135,7 @@ namespace ClassicMaps.Client
                     }
                 }
             }
-            Plugin.Log.LogInfo($"[CM][SpatialAudio] {_declared.Count} portal(s) have a declared room pair in the scene's roomConnections");
+            Plugin.Verbose($"[CM][SpatialAudio] {_declared.Count} portal(s) have a declared room pair in the scene's roomConnections");
         }
 
         static void Connect(BaseSpatialAudioPortal portal, SpatialAudioRoom front, SpatialAudioRoom back)
@@ -158,7 +158,7 @@ namespace ClassicMaps.Client
             if (pair.Key == null || pair.Value == null || pair.Key.Pointer == pair.Value.Pointer) return false;
 
             Connect(portal, pair.Key, pair.Value);
-            Plugin.Log.LogInfo($"[CM][SpatialAudio] wired portal {portal.ID} '{portal.name}' to rooms {pair.Key.ID} and {pair.Value.ID} "
+            Plugin.Verbose($"[CM][SpatialAudio] wired portal {portal.ID} '{portal.name}' to rooms {pair.Key.ID} and {pair.Value.ID} "
                              + "from the scene's own roomConnections");
             return true;
         }
@@ -249,7 +249,7 @@ namespace ClassicMaps.Client
             }
 
             Connect(portal, front, back);
-            Plugin.Log.LogInfo($"[CM][SpatialAudio] wired portal {portal.ID} '{portal.name}' at {centre} to rooms {front.ID} and {back.ID}");
+            Plugin.Verbose($"[CM][SpatialAudio] wired portal {portal.ID} '{portal.name}' at {centre} to rooms {front.ID} and {back.ID}");
             return true;
         }
 
@@ -489,9 +489,9 @@ namespace ClassicMaps.Client
 
                     var was = Owned.Point(info, ours);
                     if (Path.GetFileName(ours) == ClassicBakeFile)
-                        Plugin.Log.LogInfo($"[CM][SpatialAudio] classic tile: '{was}' -> our converted routing table");
+                        Plugin.Verbose($"[CM][SpatialAudio] classic tile: '{was}' -> our converted routing table");
                     else
-                        Plugin.Log.LogInfo($"[CM][SpatialAudio] classic tile: '{was}' -> our empty routing table"
+                        Plugin.Verbose($"[CM][SpatialAudio] classic tile: '{was}' -> our empty routing table"
                                          + (Plugin.SpatialRouting.Value ? " (the converted table is missing)" : " (SpatialRouting is off)"));
                 }
                 catch (Exception e)
