@@ -4,6 +4,7 @@
 
 - Fixed: loot on classic maps got thinner with every raid until the server was restarted. Only the server needs the update to get this
   fix, but keep client and server on the same version.
+- Fixed: classic Factory, Interchange, Labs and Lighthouse had only about a third of the loose loot they should have.
 - Fixed: quest zones on classic Lighthouse did nothing, so visiting, planting and zone kill objectives could not be completed there.
 - The server creates its settings files when they are missing instead of the archive bringing them, so an update keeps your settings.
 - Fixed: rooms on classic Interchange and Lighthouse were lit as brightly as outdoors.

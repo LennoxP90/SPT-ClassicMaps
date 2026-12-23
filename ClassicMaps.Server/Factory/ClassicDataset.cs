@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using ClassicMaps.Server.Variants;
+using ClassicMaps.Shared;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Utils;
@@ -31,6 +32,8 @@ public static class ClassicDataset
         var pmcPoints = PmcSpawnPoints.Add(merged, jsonUtil);
 
         var looseLoot = ReadLooseLoot(jsonUtil, dir);
+        if (looseLoot.SpawnpointCount is { } count && ClassicLootCount.Factor(shipped.Base.Id) is var factor)
+            looseLoot.SpawnpointCount = new SpawnpointCount { Mean = count.Mean * factor, Std = count.Std * factor };
         var loot = LootModeTransform.Apply(looseLoot, shipped.LooseLoot?.Value, lootMode);
         var staticContainers = Read<StaticContainerDetails>(jsonUtil, dir, "staticContainers.json");
         var staticLoot = Read<Dictionary<MongoId, StaticLootDetails>>(jsonUtil, dir, "staticLoot.json");
