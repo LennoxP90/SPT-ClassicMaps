@@ -80,7 +80,7 @@ namespace ClassicMaps.Client
 
         int ApplyStructures(Scene scene)
         {
-            int built = 0, skipped = 0;
+            int built = 0, skipped = 0, noPart = 0;
             foreach (var s in _data.Structures)
             {
                 if (s.Scene != scene.name) continue;
@@ -93,13 +93,31 @@ namespace ClassicMaps.Client
                 SceneManager.MoveGameObjectToScene(go, scene);
                 go.transform.SetPositionAndRotation(V(s.Pos), new Quaternion(s.Rot[0], s.Rot[1], s.Rot[2], s.Rot[3]));
                 go.transform.localScale = V(s.Scl);
+                noPart += SetParts(go.transform, s);
                 DrawCopiedRenderers(go);
                 LightByProbes(go);
                 Built[key] = go;
                 built++;
             }
             if (skipped > 0) Plugin.Log.LogError($"[CM][{_key}] {scene.name}: {skipped} structure(s) not placed, their prop bundle was not available");
+            if (noPart > 0) Plugin.Log.LogWarning($"[CM][{_key}] {scene.name}: {noPart} structure part(s) named by the data are not in their prefab");
             return built;
+        }
+
+        // One packed copy stands for every instance 4.1 had, but a trailer's axles slide and a pallet has one of several covers.
+        static int SetParts(Transform root, Structure s)
+        {
+            int missing = 0;
+            void With(string name, Action<Transform> set)
+            {
+                var part = root.Find(name);
+                if (part == null) missing++;
+                else set(part);
+            }
+            foreach (var p in s.Parts ?? new List<StructurePart>()) With(p.Path, t => t.localPosition = V(p.Pos));
+            foreach (var name in s.Off ?? new List<string>()) With(name, t => t.gameObject.SetActive(false));
+            foreach (var name in s.On ?? new List<string>()) With(name, t => t.gameObject.SetActive(true));
+            return missing;
         }
 
         // 4.1 stores a third of its scene renderers switched off and its culling switches them on at runtime; that
@@ -121,6 +139,15 @@ namespace ClassicMaps.Client
             [JsonPropertyName("pos")] public float[] Pos { get; set; }
             [JsonPropertyName("rot")] public float[] Rot { get; set; }
             [JsonPropertyName("scl")] public float[] Scl { get; set; }
+            [JsonPropertyName("parts")] public List<StructurePart> Parts { get; set; }
+            [JsonPropertyName("on")] public List<string> On { get; set; }
+            [JsonPropertyName("off")] public List<string> Off { get; set; }
+        }
+
+        sealed class StructurePart
+        {
+            [JsonPropertyName("path")] public string Path { get; set; }
+            [JsonPropertyName("pos")] public float[] Pos { get; set; }
         }
     }
 }

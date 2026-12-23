@@ -73,6 +73,7 @@
     <Reference Include="Unity.TextMeshPro"><HintPath>$(SptInterop)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <!-- EFT 1.3.5: Unity 6 carries Unity.Mathematics as an engine module, and Perfect Culling left Assembly-CSharp. -->
     <Reference Include="UnityEngine.MathematicsModule"><HintPath>$(SptInterop)\UnityEngine.MathematicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RenderStack"><HintPath>$(SptInterop)\RenderStack.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="PerfectCulling.Runtime"><HintPath>$(SptInterop)\PerfectCulling.Runtime.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 

@@ -37,10 +37,12 @@ namespace ClassicMaps.Client
         static readonly List<Action> UpdateHandlers = new List<Action>();
         static readonly List<Action> GuiHandlers = new List<Action>();
 
+        internal static bool IsVerbose => VerboseLogging.Value;
+
         /// <summary>What went as it should: written only with Verbose Logging on.</summary>
         internal static void Verbose(string text)
         {
-            if (VerboseLogging.Value) Log.LogInfo(text);
+            if (IsVerbose) Log.LogInfo(text);
         }
 
         internal static void OnUpdate(Action handler) => UpdateHandlers.Add(handler);

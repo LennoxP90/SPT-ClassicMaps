@@ -11,6 +11,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
+using Impostor = RenderStackStructure.ImpostorsStructure.Impostor;
 
 namespace ClassicMaps.Client
 {
@@ -45,6 +46,7 @@ namespace ClassicMaps.Client
         readonly List<(BoxCollider box, Vector3 size)> Collapsed = new List<(BoxCollider, Vector3)>();
         readonly List<(Transform T, Vector3 Pos, Quaternion Rot, Vector3 Scale)> Moved = new List<(Transform, Vector3, Quaternion, Vector3)>();
         readonly List<Light> Dimmed = new List<Light>();
+        readonly List<Impostor> FarPictures = new List<Impostor>();
         bool _reverted;
 
         readonly string _locationId;
@@ -77,7 +79,7 @@ namespace ClassicMaps.Client
             All.Add(map);
             map.LoadTerrain(dataDir);
             map.ArmGuns();
-            if (!Plugin.Headless) map.ArmCulling();
+            if (!Plugin.Headless) { map.ArmCulling(); map.ArmQueues(); }
             // Through RaidLifecycle's subscription, never a native one of its own: see RaidLifecycle.SceneLoaded.
             RaidLifecycle.SceneLoaded += map.OnLoaded;
             if (!_tickRegistered && !Plugin.Headless) { Plugin.OnUpdate(Tick); _tickRegistered = true; }
@@ -167,7 +169,7 @@ namespace ClassicMaps.Client
             foreach (var c in Disabled) if (c != null) c.enabled = true;
             Disabled.Clear();
             foreach (var (t, pos, rot, scl) in Moved)
-                if (t != null) { t.SetPositionAndRotation(pos, rot); t.localScale = scl; }
+                if (t != null) { t.SetPositionAndRotation(pos, rot); t.localScale = scl; RefreshFarPictures(t); }
             Moved.Clear();
             foreach (var r in Ghosted) if (r != null) r.forceRenderingOff = false;
             Ghosted.Clear();
@@ -175,6 +177,9 @@ namespace ClassicMaps.Client
             Collapsed.Clear();
             foreach (var l in Dimmed) if (l != null) l.enabled = true;
             Dimmed.Clear();
+            foreach (var i in FarPictures) if (i != null) i.enabled = true;
+            FarPictures.Clear();
+            RestoreQueues();
             foreach (var (door, shipped) in Doors)
             {
                 if (door == null) continue;
@@ -275,14 +280,18 @@ namespace ClassicMaps.Client
                     t.SetPositionAndRotation(V(m.Pos), new Quaternion(m.Rot[0], m.Rot[1], m.Rot[2], m.Rot[3]));
                     // Only where the eras differ: an exfil bakes its scale into its trigger on wake, and a
                     // second write squared Northern Checkpoint's box over half the map.
-                    if (m.Scl == null) continue;
-                    var parent = t.parent == null ? Vector3.one : t.parent.lossyScale;
-                    t.localScale = new Vector3(m.Scl[0] / parent.x, m.Scl[1] / parent.y, m.Scl[2] / parent.z);
+                    if (m.Scl != null)
+                    {
+                        var parent = t.parent == null ? Vector3.one : t.parent.lossyScale;
+                        t.localScale = new Vector3(m.Scl[0] / parent.x, m.Scl[1] / parent.y, m.Scl[2] / parent.z);
+                    }
+                    RefreshFarPictures(t);
                 }
 
                 // Registered 5.0 additions stay alive but draw, collide and light nothing. forceRenderingOff,
                 // not enabled: the culling system rewrites renderer.enabled as the camera moves.
                 int ghosted = 0;
+                HashSet<IntPtr> switched = null;
                 foreach (var entry in _data.Ghost)
                 {
                     if (entry.Scene != name) continue;
@@ -293,7 +302,12 @@ namespace ClassicMaps.Client
                     foreach (var c in go.GetComponentsInChildren<Collider>(true))
                         if (c.enabled) { c.enabled = false; Disabled.Add(c); }
                     foreach (var l in go.GetComponentsInChildren<Light>(true))
-                        if (l.enabled) { l.enabled = false; Dimmed.Add(l); }
+                        if (l.enabled && !LampPolicy.KeepBurning(entry.Light, entry.Light && (switched ??= SwitchedLights(scene)).Contains(l.Pointer)))
+                        { l.enabled = false; Dimmed.Add(l); }
+                    // A tree's far picture is drawn from this component, whatever its renderers say.
+                    if (!Plugin.Headless)
+                        foreach (var i in go.GetComponentsInChildren<Impostor>(true))
+                            if (i.enabled) { i.enabled = false; FarPictures.Add(i); }
                     // An audio room tests the player against a cache of its areas' boxes, built when the
                     // audio system starts (after this), and ignores `enabled`: a zero box is never entered.
                     if (go.name == "AudioTriggerArea")
@@ -314,6 +328,7 @@ namespace ClassicMaps.Client
                 }
 
                 ApplyTerrain(scene);
+                if (!Plugin.Headless) ApplyQueues(scene);
 
                 if (hidden + missing + built + restored + opened + ghosted > 0)
                     Plugin.Verbose($"[CM][{_key}] {name}: hid {hidden}, ghosted {ghosted}, restored {restored}, set {opened} door(s), {missing} not found, built {built} blocker(s), placed {placed} structure(s)");
@@ -430,6 +445,9 @@ namespace ClassicMaps.Client
             foreach (var w in clone.GetComponentsInChildren<WindowBreaker>(true)) UnityEngine.Object.DestroyImmediate(w);
             // A destroyable lamp's Turnable (LampController) carries its source's network id too: 335 cloned lamps on
             // Interchange registered twice and threw IndexOutOfRange every frame. The clone stays lit, unswitchable.
+            // A source that is off is told so by its LampController, which the copy loses: it is darkened below. LampState is
+            // still the scene's own value here, since a lamp starts after its scene has loaded.
+            var dark = LampPolicy.Darken(source.GetComponentInParent<LampController>(true)?.LampState.ToString(), p.Lit);
             foreach (var t in clone.GetComponentsInChildren<Turnable>(true)) UnityEngine.Object.DestroyImmediate(t);
             // A car's alarm and a loot box register by id too; the clone keeps their looks only.
             foreach (var m in clone.GetComponentsInChildren<MonoBehaviour>(true))
@@ -438,16 +456,63 @@ namespace ClassicMaps.Client
             // ("WheelCollider requires an attached Rigidbody").
             foreach (var w in clone.GetComponentsInChildren<WheelCollider>(true)) UnityEngine.Object.DestroyImmediate(w);
             SetPartStates(clone, p);
+            if (dark) RemoveLights(clone);
+            // Placed before it wakes: a tree's far picture is stored where the tree wakes and never follows a later move.
+            clone.transform.SetPositionAndRotation(V(p.Pos), new Quaternion(p.Rot[0], p.Rot[1], p.Rot[2], p.Rot[3]));
+            clone.transform.localScale = V(p.Scl);
             clone.transform.SetParent(null, true);
             UnityEngine.Object.Destroy(holder);
             clone.name = p.Name + " (ClassicMaps)";
             SceneManager.MoveGameObjectToScene(clone, scene);
-            clone.transform.SetPositionAndRotation(V(p.Pos), new Quaternion(p.Rot[0], p.Rot[1], p.Rot[2], p.Rot[3]));
-            clone.transform.localScale = V(p.Scl);
             clone.SetActive(true);
 
             LightByProbes(clone);
+            if (dark && !Plugin.Headless) StopGlow(clone);
             return clone;
+        }
+
+        // CullingLightObject first: on wake it switches its light on.
+        static void RemoveLights(GameObject clone)
+        {
+            foreach (var c in clone.GetComponentsInChildren<CullingLightObject>(true)) UnityEngine.Object.DestroyImmediate(c);
+            // It requires the Light, and draws its beam from a switched off one too.
+            foreach (var v in clone.GetComponentsInChildren<RenderStackStructure.VolumetricsStructure.VolumetricLight>(true)) UnityEngine.Object.DestroyImmediate(v);
+            foreach (var l in clone.GetComponentsInChildren<Light>(true))
+            {
+                l.enabled = false;   // stays off if another component holds on to it
+                UnityEngine.Object.DestroyImmediate(l);
+            }
+        }
+
+        // What LampController does to a lamp that is off, on the copy's own renderers: the shared material is not touched.
+        static void StopGlow(GameObject clone)
+        {
+            var block = new MaterialPropertyBlock();
+            foreach (var r in clone.GetComponentsInChildren<Renderer>(true))
+            {
+                r.GetPropertyBlock(block);
+                block.SetFloat("_EmissionVisibility", 0f);
+                r.SetPropertyBlock(block);
+            }
+        }
+
+        // By pointer: every read hands out a new wrapper for the same light.
+        static HashSet<IntPtr> SwitchedLights(Scene scene)
+        {
+            var found = new HashSet<IntPtr>();
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var lamp in root.GetComponentsInChildren<LampController>(true))
+                {
+                    if (lamp.Lights == null) continue;
+                    foreach (var l in lamp.Lights) if (l != null) found.Add(l.Pointer);
+                }
+            return found;
+        }
+
+        static void RefreshFarPictures(Transform moved)
+        {
+            if (Plugin.Headless) return;
+            foreach (var i in moved.GetComponentsInChildren<Impostor>(true)) i.Refresh();
         }
 
         static bool NetworkedPart(string type) => type == "LootableContainer" || type == "TriggersPrefab"
@@ -585,7 +650,7 @@ namespace ClassicMaps.Client
         sealed class Data
         {
             [JsonPropertyName("hide")] public List<NodeRef> Hide { get; set; } = new List<NodeRef>();
-            [JsonPropertyName("ghost")] public List<NodeRef> Ghost { get; set; } = new List<NodeRef>();
+            [JsonPropertyName("ghost")] public List<GhostRef> Ghost { get; set; } = new List<GhostRef>();
             [JsonPropertyName("activate")] public List<NodeRef> Activate { get; set; } = new List<NodeRef>();
             [JsonPropertyName("moves")] public List<MoveRef> Moves { get; set; } = new List<MoveRef>();
             [JsonPropertyName("blockers")] public List<Blocker> Blockers { get; set; } = new List<Blocker>();
@@ -607,6 +672,7 @@ namespace ClassicMaps.Client
             [JsonPropertyName("rot")] public float[] Rot { get; set; }
             [JsonPropertyName("scl")] public float[] Scl { get; set; }
             [JsonPropertyName("states")] public List<PartState> States { get; set; }
+            [JsonPropertyName("lit")] public bool Lit { get; set; }
         }
 
         sealed class PartState
@@ -620,6 +686,11 @@ namespace ClassicMaps.Client
             [JsonPropertyName("scene")] public string Scene { get; set; }
             [JsonPropertyName("path")] public string Path { get; set; }
             [JsonPropertyName("indices")] public List<int> Indices { get; set; } = new List<int>();
+        }
+
+        sealed class GhostRef : NodeRef
+        {
+            [JsonPropertyName("light")] public bool Light { get; set; }
         }
 
         sealed class MoveRef : NodeRef

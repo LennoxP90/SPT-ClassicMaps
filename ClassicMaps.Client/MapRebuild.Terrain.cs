@@ -66,6 +66,7 @@ namespace ClassicMaps.Client
                     patched++;
                     // A headless has no graphics device to paint with, and nobody to see it.
                     if (t.Splat != null && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && Paint(td, t, paint ??= ReadPaint())) painted++;
+                    if (!Plugin.Headless) SeatGrass(terrain, td.size, td.GetHeight, t);
                 }
                 catch (System.Exception e) { Plugin.Log.LogError($"[CM][{_key}] {t.Path}: the classic ground is not complete here: {e}"); }
             }
@@ -97,6 +98,7 @@ namespace ClassicMaps.Client
 
         void RevertTile(TerrainTile t)
         {
+            RestoreGrass(t.Path);
             if (!Tiles.TryGetValue(t.Path, out var tile) || tile.Data == null) return;
             foreach (var p in t.Patches) WriteHeights(tile.Data, p, p.Shipped);
             foreach (var h in t.HolePatches) WriteHoles(tile.Data, h, h.Shipped);

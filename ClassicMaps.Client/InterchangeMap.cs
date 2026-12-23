@@ -33,7 +33,7 @@ namespace ClassicMaps.Client
         {
             if (InterchangePort.UsePortedScenes) return InterchangePort.Usable(out why);
             why = null;
-            foreach (var file in new[] { "interchange/classic.json", "structures/interchange_props41.bundle", "structures/interchange_props41b.bundle" })
+            foreach (var file in new[] { "interchange/classic.json", "structures/interchange_props41.bundle", "structures/interchange_props41b.bundle", "structures/interchange_props41c.bundle", "structures/interchange_props41d.bundle", "structures/interchange_shells41.bundle" })
                 if (!System.IO.File.Exists(ClientMaps.DataPath(file.Split('/')))) { why = file + " is not installed"; return false; }
             return true;
         }
@@ -57,7 +57,7 @@ namespace ClassicMaps.Client
             }
             // The prop bundles start loading now, at the menu, not inside the raid's first scene apply.
             if (MapVariant.IsClassic(wanted) && !InterchangePort.UsePortedScenes)
-                MapRebuild.PreloadOwn("structures/interchange_props41.bundle", "structures/interchange_props41b.bundle");
+                MapRebuild.PreloadOwn("structures/interchange_props41.bundle", "structures/interchange_props41b.bundle", "structures/interchange_props41c.bundle", "structures/interchange_props41d.bundle", "structures/interchange_shells41.bundle");
             Variant = wanted;
             Plugin.Verbose($"[CM][Interchange] geometry set to {VariantDisplay.For(Map, wanted)}");
         }
